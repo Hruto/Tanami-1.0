@@ -1,0 +1,1031 @@
+{
+  "_meta": {
+    "versi": "1.0",
+    "catatan": "Tanpa dosis. Setiap bahan aktif wajib punya safety_notes. Perlu direview penyuluh/ahli proteksi tanaman sebelum rilis."
+  },
+  "umum": {
+    "tak_terdeteksi": {
+      "nama_awam": "Penyakit Tidak Dikenali",
+      "nama_ilmiah": null,
+      "penanganan": [
+        "Pisahkan atau tandai tanaman agar mudah dipantau",
+        "Buang daun yang bergejala parah",
+        "Foto ulang dengan pencahayaan terang dan satu daun di background polos",
+        "Konsultasikan ke penyuluh pertanian"
+      ],
+      "rekomendasi_obat": []
+    },
+    "catatan_keamanan_umum": [
+      "Gunakan hanya produk yang terdaftar resmi (Kementan) untuk tanaman ini",
+      "Ikuti takaran dan cara pakai di label kemasan",
+      "Pakai APD: sarung tangan, masker, kacamata, baju lengan panjang",
+      "Patuhi masa tunggu panen (jeda semprot terakhir sampai panen) di label",
+      "Jangan menyemprot saat angin kencang, terik, atau tanaman sedang berbunga",
+      "Rotasi bahan aktif yang berbeda golongan agar hama/penyakit tidak kebal",
+      "Simpan pestisida jauh dari anak, makanan, dan sumber air"
+    ],
+    "anjuran_konsultasi": "Hasil ini adalah perkiraan dari foto. Sebelum memakai bahan kimia, konsultasikan dengan penyuluh pertanian (PPL), dinas pertanian, atau ahli proteksi tanaman setempat."
+  },
+  "penyakit": {
+    "tomat": {
+      "healthy": {
+        "nama_awam": "Sehat",
+        "nama_ilmiah": null,
+        "penyebab": null,
+        "ciri": "Tidak ada gejala penyakit yang terdeteksi",
+        "penanganan": [
+          "Lanjutkan perawatan rutin: penyiraman teratur dan pemupukan seimbang",
+          "Periksa daun secara berkala, terutama daun bagian bawah",
+          "Siram di pangkal tanaman, hindari membasahi daun"
+        ],
+        "rekomendasi_obat": []
+      },
+      "bacterial_spot": {
+        "nama_awam": "Bercak Daun Bakteri",
+        "nama_ilmiah": "Xanthomonas spp. (X. euvesicatoria, X. perforans, dll.)",
+        "penyebab": "bakteri",
+        "ciri": "Bercak kecil hitam berair dengan halo kuning",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Siram di pangkal tanaman, hindari membasahi daun",
+          "Bersihkan alat pangkas setelah dipakai pada tanaman sakit",
+          "Gunakan benih/bibit sehat dan rotasi tanaman bukan famili terung-terungan"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ],
+            "catatan": "sering dikombinasikan dengan tembaga"
+          }
+        ]
+      },
+      "early_blight": {
+        "nama_awam": "Bercak Kering / Hawar Daun Awal",
+        "nama_ilmiah": "Alternaria solani",
+        "penyebab": "jamur",
+        "ciri": "Bercak coklat bercincin seperti target, mulai dari daun bawah",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Pangkas daun bawah yang menyentuh tanah",
+          "Beri mulsa agar percikan tanah tidak mengenai daun",
+          "Rotasi tanaman"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "klorotalonil",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Iritasi berat pada mata dan saluran napas: wajib kacamata dan masker",
+              "Sangat beracun bagi ikan",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "difenokonazol",
+            "golongan": "fungisida sistemik (triazol)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Rotasi dengan golongan lain untuk cegah resistensi",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "late_blight": {
+        "nama_awam": "Busuk Daun / Hawar Daun",
+        "nama_ilmiah": "Phytophthora infestans",
+        "penyebab": "oomycete (jamur air)",
+        "ciri": "Bercak besar hijau gelap/coklat berair, cepat melebar",
+        "penanganan": [
+          "Segera cabut dan musnahkan tanaman yang parah, karena penyebarannya sangat cepat",
+          "Siram di pangkal tanaman, hindari membasahi daun",
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik",
+          "Waspada saat cuaca dingin dan lembap"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ],
+            "catatan": "preventif, sebelum gejala menyebar"
+          },
+          {
+            "bahan_aktif": "dimetomorf / simoksanil",
+            "golongan": "fungisida sistemik khusus oomycete",
+            "safety_notes": [
+              "Iritasi kulit dan mata: pakai APD",
+              "Rotasi golongan untuk cegah resistensi Phytophthora",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "leaf_mold": {
+        "nama_awam": "Kapang Daun",
+        "nama_ilmiah": "Passalora fulva (sin. Fulvia fulva)",
+        "penyebab": "jamur",
+        "ciri": "Kuning pucat di atas daun, lapisan beludru olive di bawah",
+        "penanganan": [
+          "Turunkan kelembapan (penting di greenhouse)",
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik",
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "klorotalonil",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Iritasi berat pada mata dan saluran napas: wajib kacamata dan masker",
+              "Sangat beracun bagi ikan",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "difenokonazol",
+            "golongan": "fungisida sistemik (triazol)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Rotasi dengan golongan lain untuk cegah resistensi",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "septoria_leaf_spot": {
+        "nama_awam": "Bercak Daun Septoria",
+        "nama_ilmiah": "Septoria lycopersici",
+        "penyebab": "jamur",
+        "ciri": "Banyak bercak kecil bulat, tengah abu-abu, tepi gelap",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Beri mulsa dan hindari percikan air",
+          "Rotasi tanaman, bersihkan sisa tanaman setelah panen"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "klorotalonil",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Iritasi berat pada mata dan saluran napas: wajib kacamata dan masker",
+              "Sangat beracun bagi ikan",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "spider_mites": {
+        "nama_awam": "Tungau Laba-laba",
+        "nama_ilmiah": "Tetranychus urticae",
+        "penyebab": "hama (tungau)",
+        "ciri": "Bintik kuning halus, daun kusam, ada jaring halus",
+        "penanganan": [
+          "Semprot bagian bawah daun dengan air untuk mengurangi populasi",
+          "Buang daun yang parah",
+          "Lindungi musuh alami (tungau predator), hindari insektisida spektrum luas"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ]
+          },
+          {
+            "bahan_aktif": "belerang (sulfur)",
+            "golongan": "fungisida & akarisida kontak",
+            "safety_notes": [
+              "Jangan disemprot saat suhu tinggi (bisa membakar daun)",
+              "Jangan dicampur atau berdekatan waktu dengan minyak hortikultura",
+              "Iritasi mata dan saluran napas: pakai masker dan kacamata"
+            ]
+          },
+          {
+            "bahan_aktif": "abamektin",
+            "golongan": "akarisida/insektisida",
+            "safety_notes": [
+              "Sangat beracun bagi lebah dan ikan: jangan semprot saat tanaman berbunga",
+              "Pakai APD lengkap, hindari terhirup",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "target_spot": {
+        "nama_awam": "Bercak Target",
+        "nama_ilmiah": "Corynespora cassiicola",
+        "penyebab": "jamur",
+        "ciri": "Bercak coklat bercincin, mirip bercak kering",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik",
+          "Bersihkan sisa tanaman setelah panen"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "klorotalonil",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Iritasi berat pada mata dan saluran napas: wajib kacamata dan masker",
+              "Sangat beracun bagi ikan",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "difenokonazol",
+            "golongan": "fungisida sistemik (triazol)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Rotasi dengan golongan lain untuk cegah resistensi",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "yellow_leaf_curl_virus": {
+        "nama_awam": "Virus Kuning Keriting (Gemini)",
+        "nama_ilmiah": "Tomato yellow leaf curl virus (Begomovirus)",
+        "penyebab": "virus (ditularkan kutu kebul Bemisia tabaci)",
+        "ciri": "Daun kecil menggulung ke atas, tepi kuning, tanaman kerdil",
+        "penanganan": [
+          "Tidak ada obat untuk virus: cabut dan musnahkan tanaman terinfeksi",
+          "Kendalikan kutu kebul: perangkap kuning, mulsa perak, kelambu",
+          "Gunakan varietas tahan virus kuning"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ],
+            "catatan": "untuk kutu kebul (vektor), bukan untuk virusnya"
+          },
+          {
+            "bahan_aktif": "imidakloprid",
+            "golongan": "insektisida sistemik (neonikotinoid)",
+            "safety_notes": [
+              "Sangat beracun bagi lebah: jangan dipakai saat berbunga",
+              "Beracun bagi organisme air",
+              "Pakai APD, patuhi masa tunggu panen di label"
+            ],
+            "catatan": "untuk kutu kebul (vektor), bukan untuk virusnya"
+          }
+        ]
+      },
+      "mosaic_virus": {
+        "nama_awam": "Virus Mosaik",
+        "nama_ilmiah": "Tomato mosaic virus (Tobamovirus)",
+        "penyebab": "virus (menular lewat kontak, alat, dan benih)",
+        "ciri": "Belang hijau tua-muda, daun keriput",
+        "penanganan": [
+          "Tidak ada obat untuk virus: cabut dan musnahkan tanaman terinfeksi",
+          "Cuci tangan dan alat setelah menyentuh tanaman sakit",
+          "Gunakan benih sehat bersertifikat",
+          "Jangan merokok saat menangani tanaman"
+        ],
+        "rekomendasi_obat": []
+      }
+    },
+    "mangga": {
+      "healthy": {
+        "nama_awam": "Sehat",
+        "nama_ilmiah": null,
+        "penyebab": null,
+        "ciri": "Tidak ada gejala penyakit yang terdeteksi",
+        "penanganan": [
+          "Lanjutkan perawatan rutin dan pemangkasan berkala",
+          "Periksa tunas muda saat musim hujan"
+        ],
+        "rekomendasi_obat": []
+      },
+      "anthracnose": {
+        "nama_awam": "Antraknosa",
+        "nama_ilmiah": "Colletotrichum gloeosporioides",
+        "penyebab": "jamur",
+        "ciri": "Bercak coklat-hitam tidak beraturan, bisa menyatu",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Pangkas ranting sakit dan tajuk yang terlalu rimbun",
+          "Bersihkan daun gugur di bawah pohon"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "bacterial_canker": {
+        "nama_awam": "Kanker Bakteri / Bercak Hitam Bakteri",
+        "nama_ilmiah": "Xanthomonas citri pv. mangiferaeindicae",
+        "penyebab": "bakteri",
+        "ciri": "Bercak hitam bersudut, timbul, halo kuning",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Bersihkan alat pangkas setelah dipakai pada tanaman sakit",
+          "Pasang penahan angin (luka dari gesekan jadi pintu masuk bakteri)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "cutting_weevil": {
+        "nama_awam": "Kumbang Pemotong Daun",
+        "nama_ilmiah": "Deporaus marginatus",
+        "penyebab": "hama (kumbang)",
+        "ciri": "Daun muda terpotong rapi seperti digunting",
+        "penanganan": [
+          "Kumpulkan dan musnahkan potongan daun yang jatuh (berisi telur)",
+          "Gemburkan tanah di bawah tajuk",
+          "Pantau saat muncul daun muda (flush)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "insektisida piretroid (mis. lambda-sihalotrin)",
+            "golongan": "insektisida kontak",
+            "safety_notes": [
+              "Sangat beracun bagi ikan dan lebah",
+              "Pakai APD, hindari terhirup",
+              "Patuhi masa tunggu panen di label"
+            ],
+            "catatan": "hanya saat flush daun muda dan pakai produk yang terdaftar untuk mangga"
+          }
+        ]
+      },
+      "die_back": {
+        "nama_awam": "Mati Ujung / Mati Pucuk",
+        "nama_ilmiah": "Lasiodiplodia theobromae",
+        "penyebab": "jamur",
+        "ciri": "Daun mengering coklat dari ujung/tepi",
+        "penanganan": [
+          "Pangkas bagian sakit sampai ke jaringan sehat",
+          "Tutup luka pangkasan",
+          "Bersihkan alat pangkas setelah dipakai pada tanaman sakit"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "pasta tembaga (bubur bordo)",
+            "golongan": "pelindung luka pangkasan",
+            "safety_notes": [
+              "Oleskan memakai sarung tangan",
+              "Jauhkan dari sumber air",
+              "Simpan jauh dari jangkauan anak"
+            ]
+          },
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "gall_midge": {
+        "nama_awam": "Lalat Puru Daun",
+        "nama_ilmiah": "Procontarinia spp.",
+        "penyebab": "hama (lalat)",
+        "ciri": "Bintil kecil menonjol (puru) di daun",
+        "penanganan": [
+          "Pangkas dan musnahkan daun berpuru",
+          "Gemburkan tanah di bawah tajuk (memutus kepompong di tanah)",
+          "Pantau saat flush daun muda"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "imidakloprid",
+            "golongan": "insektisida sistemik (neonikotinoid)",
+            "safety_notes": [
+              "Sangat beracun bagi lebah: jangan dipakai saat berbunga",
+              "Beracun bagi organisme air",
+              "Pakai APD, patuhi masa tunggu panen di label"
+            ],
+            "catatan": "hanya saat flush daun muda dan pakai produk yang terdaftar untuk mangga"
+          }
+        ]
+      },
+      "powdery_mildew": {
+        "nama_awam": "Embun Tepung",
+        "nama_ilmiah": "Oidium mangiferae",
+        "penyebab": "jamur",
+        "ciri": "Lapisan bubuk putih di permukaan daun",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik",
+          "Waspada saat malam dingin dan berembun"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "belerang (sulfur)",
+            "golongan": "fungisida & akarisida kontak",
+            "safety_notes": [
+              "Jangan disemprot saat suhu tinggi (bisa membakar daun)",
+              "Jangan dicampur atau berdekatan waktu dengan minyak hortikultura",
+              "Iritasi mata dan saluran napas: pakai masker dan kacamata"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "sooty_mold": {
+        "nama_awam": "Embun Jelaga",
+        "nama_ilmiah": "Capnodium spp. dan jamur jelaga lain",
+        "penyebab": "jamur (tumbuh di embun madu dari hama)",
+        "ciri": "Lapisan hitam seperti jelaga, bisa dikerok",
+        "penanganan": [
+          "Atasi hama penghasil embun madu (kutu putih, kutu sisik, wereng mangga)",
+          "Lap atau semprot daun dengan air sabun",
+          "Jelaga biasanya hilang sendiri setelah hamanya terkendali"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ],
+            "catatan": "untuk hama penghasil embun madu"
+          },
+          {
+            "bahan_aktif": "imidakloprid",
+            "golongan": "insektisida sistemik (neonikotinoid)",
+            "safety_notes": [
+              "Sangat beracun bagi lebah: jangan dipakai saat berbunga",
+              "Beracun bagi organisme air",
+              "Pakai APD, patuhi masa tunggu panen di label"
+            ],
+            "catatan": "untuk hama penghasil embun madu"
+          }
+        ]
+      }
+    },
+    "jeruk": {
+      "healthy": {
+        "nama_awam": "Sehat",
+        "nama_ilmiah": null,
+        "penyebab": null,
+        "ciri": "Tidak ada gejala penyakit yang terdeteksi",
+        "penanganan": [
+          "Lanjutkan perawatan rutin",
+          "Periksa tunas muda secara berkala (sasaran utama hama)"
+        ],
+        "rekomendasi_obat": []
+      },
+      "algal_leaf_spot": {
+        "nama_awam": "Bercak Alga / Karat Merah",
+        "nama_ilmiah": "Cephaleuros virescens",
+        "penyebab": "alga",
+        "ciri": "Bercak bulat oranye-karat seperti beludru",
+        "penanganan": [
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik",
+          "Kurangi naungan dan kelembapan",
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "anthracnose": {
+        "nama_awam": "Antraknosa",
+        "nama_ilmiah": "Colletotrichum gloeosporioides",
+        "penyebab": "jamur",
+        "ciri": "Bercak coklat kering di tepi/ujung daun",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Pangkas ranting mati",
+          "Jaga tanaman tetap bugar (antraknosa sering menyerang tanaman lemah)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "bacterial_blight": {
+        "nama_awam": "Hawar Bakteri",
+        "nama_ilmiah": "Pseudomonas syringae pv. syringae",
+        "penyebab": "bakteri",
+        "ciri": "Bercak hitam berair, mulai dari pangkal daun",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Bersihkan alat pangkas setelah dipakai pada tanaman sakit",
+          "Pasang penahan angin, karena luka daun memudahkan infeksi"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "black_spot": {
+        "nama_awam": "Bercak Hitam",
+        "nama_ilmiah": "Phyllosticta citricarpa",
+        "penyebab": "jamur",
+        "ciri": "Bercak hitam bulat kecil",
+        "penanganan": [
+          "Bersihkan daun gugur (sumber spora utama)",
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "mankozeb",
+            "golongan": "fungisida kontak (preventif)",
+            "safety_notes": [
+              "Dapat memicu alergi kulit dan iritasi saluran napas: pakai APD lengkap",
+              "Beracun bagi organisme air",
+              "Patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "canker": {
+        "nama_awam": "Kanker Jeruk",
+        "nama_ilmiah": "Xanthomonas citri subsp. citri",
+        "penyebab": "bakteri",
+        "ciri": "Bercak gabus timbul dengan halo kuning",
+        "penanganan": [
+          "Pangkas dan musnahkan bagian sakit",
+          "Kendalikan hama pengorok daun (lukanya jadi pintu masuk bakteri)",
+          "Bersihkan alat pangkas setelah dipakai pada tanaman sakit",
+          "Pasang penahan angin"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "curl_leaf": {
+        "nama_awam": "Daun Keriting",
+        "nama_ilmiah": "penyebab beragam (kutu daun, thrips, tungau, atau virus)",
+        "penyebab": "hama/virus",
+        "ciri": "Daun menggulung, keriting, berubah bentuk",
+        "penanganan": [
+          "Periksa bawah daun dan tunas untuk mencari hama penyebabnya",
+          "Pangkas tunas yang parah",
+          "Konsultasikan bila tidak terlihat hama (kemungkinan virus)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ],
+            "catatan": "bila penyebabnya kutu daun/thrips/tungau"
+          }
+        ]
+      },
+      "greening": {
+        "nama_awam": "CVPD / Greening (Huanglongbing)",
+        "nama_ilmiah": "Candidatus Liberibacter asiaticus",
+        "penyebab": "bakteri (ditularkan kutu loncat Diaphorina citri)",
+        "ciri": "Belang kuning tidak simetris di daun",
+        "penanganan": [
+          "Tidak bisa disembuhkan: cabut dan musnahkan pohon terinfeksi agar tidak menular",
+          "Kendalikan kutu loncat jeruk",
+          "Gunakan bibit berlabel bebas penyakit",
+          "Laporkan ke dinas pertanian setempat"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "imidakloprid",
+            "golongan": "insektisida sistemik (neonikotinoid)",
+            "safety_notes": [
+              "Sangat beracun bagi lebah: jangan dipakai saat berbunga",
+              "Beracun bagi organisme air",
+              "Pakai APD, patuhi masa tunggu panen di label"
+            ],
+            "catatan": "untuk kutu loncat (vektor), bukan untuk penyakitnya"
+          },
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ],
+            "catatan": "untuk kutu loncat (vektor)"
+          }
+        ]
+      },
+      "hindu_mite": {
+        "nama_awam": "Tungau Hindu",
+        "nama_ilmiah": "Schizotetranychus hindustanicus",
+        "penyebab": "hama (tungau)",
+        "ciri": "Bercak kuning sepanjang tulang daun",
+        "penanganan": [
+          "Buang daun yang parah",
+          "Lindungi musuh alami (tungau predator)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ]
+          },
+          {
+            "bahan_aktif": "belerang (sulfur)",
+            "golongan": "fungisida & akarisida kontak",
+            "safety_notes": [
+              "Jangan disemprot saat suhu tinggi (bisa membakar daun)",
+              "Jangan dicampur atau berdekatan waktu dengan minyak hortikultura",
+              "Iritasi mata dan saluran napas: pakai masker dan kacamata"
+            ]
+          },
+          {
+            "bahan_aktif": "abamektin",
+            "golongan": "akarisida/insektisida",
+            "safety_notes": [
+              "Sangat beracun bagi lebah dan ikan: jangan semprot saat tanaman berbunga",
+              "Pakai APD lengkap, hindari terhirup",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "leafminer": {
+        "nama_awam": "Pengorok Daun",
+        "nama_ilmiah": "Phyllocnistis citrella",
+        "penyebab": "hama (larva ngengat)",
+        "ciri": "Jalur berkelok keperakan di daun",
+        "penanganan": [
+          "Pangkas tunas yang terserang",
+          "Hindari pemupukan nitrogen berlebih (memicu tunas muda terus-menerus)",
+          "Lindungi musuh alami"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ]
+          },
+          {
+            "bahan_aktif": "abamektin",
+            "golongan": "akarisida/insektisida",
+            "safety_notes": [
+              "Sangat beracun bagi lebah dan ikan: jangan semprot saat tanaman berbunga",
+              "Pakai APD lengkap, hindari terhirup",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "melanose": {
+        "nama_awam": "Melanosis",
+        "nama_ilmiah": "Diaporthe citri",
+        "penyebab": "jamur",
+        "ciri": "Titik coklat kecil timbul, kasar seperti amplas",
+        "penanganan": [
+          "Pangkas ranting mati (sumber utama spora)",
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "scab": {
+        "nama_awam": "Kudis Jeruk",
+        "nama_ilmiah": "Elsinoë fawcettii",
+        "penyebab": "jamur",
+        "ciri": "Benjolan gabus, daun berkerut",
+        "penanganan": [
+          "Buang dan musnahkan daun bergejala (jangan dijadikan kompos)",
+          "Lindungi tunas muda saat musim hujan"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "azoksistrobin",
+            "golongan": "fungisida sistemik (strobilurin)",
+            "safety_notes": [
+              "Beracun bagi organisme air",
+              "Risiko resistensi tinggi: rotasi dengan golongan lain, jangan dipakai berturut-turut",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "sooty_mold": {
+        "nama_awam": "Embun Jelaga",
+        "nama_ilmiah": "Capnodium spp. dan jamur jelaga lain",
+        "penyebab": "jamur (tumbuh di embun madu dari hama)",
+        "ciri": "Lapisan jelaga hitam",
+        "penanganan": [
+          "Atasi hama penghasil embun madu (kutu daun, kutu putih, kutu sisik)",
+          "Lap atau semprot daun dengan air sabun"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ],
+            "catatan": "untuk hama penghasil embun madu"
+          },
+          {
+            "bahan_aktif": "imidakloprid",
+            "golongan": "insektisida sistemik (neonikotinoid)",
+            "safety_notes": [
+              "Sangat beracun bagi lebah: jangan dipakai saat berbunga",
+              "Beracun bagi organisme air",
+              "Pakai APD, patuhi masa tunggu panen di label"
+            ],
+            "catatan": "untuk hama penghasil embun madu"
+          }
+        ]
+      },
+      "spider_mites": {
+        "nama_awam": "Tungau Merah",
+        "nama_ilmiah": "Panonychus citri / Tetranychus spp.",
+        "penyebab": "hama (tungau)",
+        "ciri": "Bintik kuning halus, daun pucat keperakan",
+        "penanganan": [
+          "Semprot bagian bawah daun dengan air",
+          "Lindungi musuh alami, hindari insektisida spektrum luas"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ]
+          },
+          {
+            "bahan_aktif": "belerang (sulfur)",
+            "golongan": "fungisida & akarisida kontak",
+            "safety_notes": [
+              "Jangan disemprot saat suhu tinggi (bisa membakar daun)",
+              "Jangan dicampur atau berdekatan waktu dengan minyak hortikultura",
+              "Iritasi mata dan saluran napas: pakai masker dan kacamata"
+            ]
+          },
+          {
+            "bahan_aktif": "abamektin",
+            "golongan": "akarisida/insektisida",
+            "safety_notes": [
+              "Sangat beracun bagi lebah dan ikan: jangan semprot saat tanaman berbunga",
+              "Pakai APD lengkap, hindari terhirup",
+              "Patuhi masa tunggu panen di label"
+            ]
+          }
+        ]
+      },
+      "yellow_spot": {
+        "nama_awam": "Bercak Kuning (Greasy Spot)",
+        "nama_ilmiah": "Zasmidium citri-griseum (perlu verifikasi)",
+        "penyebab": "jamur",
+        "ciri": "Bercak kuning, lama-lama coklat berminyak di bawah daun",
+        "penanganan": [
+          "Bersihkan daun gugur",
+          "Atur jarak tanam dan pangkas agar sirkulasi udara baik"
+        ],
+        "rekomendasi_obat": [
+          {
+            "bahan_aktif": "tembaga (tembaga hidroksida / tembaga oksiklorida)",
+            "golongan": "fungisida & bakterisida kontak",
+            "safety_notes": [
+              "Iritasi mata dan kulit: pakai sarung tangan, masker, kacamata",
+              "Beracun bagi ikan dan organisme air: jangan semprot dekat kolam/sungai",
+              "Bisa fitotoksik pada cuaca panas-lembap; patuhi masa tunggu panen di label"
+            ]
+          },
+          {
+            "bahan_aktif": "minyak hortikultura / minyak nimba / sabun insektisida",
+            "golongan": "pestisida nabati/kontak",
+            "safety_notes": [
+              "Jangan disemprot saat terik atau suhu tinggi (bisa membakar daun)",
+              "Uji dulu di beberapa daun sebelum semprot seluruh tanaman",
+              "Relatif rendah risiko, tetap hindari kontak mata"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
