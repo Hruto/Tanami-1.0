@@ -35,7 +35,7 @@ class _GardenPageState extends State<GardenPage> {
   static const String _crossIcon = 'assets/icons/cross.svg';
   static const String _searchIcon = 'assets/icons/search.svg';
   static const String _plusIcon = 'assets/icons/plus.svg';
-  static const String _plantIcon = 'assets/icons/Tree_Palm.svg';
+  static const String _plantIcon = 'assets/icons/tree_Palm.svg';
   static const String _cloudErrorIcon = 'assets/icons/cloud_error.svg';
 
   Widget _svgIcon(
@@ -233,52 +233,10 @@ Future<void> _openAddPlantPage() async {
     );
   }
 
-  // Menghitung estimasi panen
-  String _getHarvestText(PlantModel plant) {
-    final harvestDate = plant.expectedHarvestMin;
+  // Teks estimasi panen dan penempatan berasal dari PlantModel.
+  String _getHarvestText(PlantModel plant) => plant.harvestStatusText;
 
-    if (harvestDate == null || harvestDate.isEmpty) {
-      return 'Estimasi panen belum tersedia';
-    }
-
-    try {
-      final date = DateTime.parse(harvestDate);
-      final today = DateTime.now();
-
-      final difference = DateTime(
-        date.year,
-        date.month,
-        date.day,
-      ).difference(
-        DateTime(today.year, today.month, today.day),
-      ).inDays;
-
-      if (difference < 0) {
-        return 'Jadwal panen telah lewat';
-      }
-
-      if (difference == 0) {
-        return 'Estimasi panen hari ini';
-      }
-
-      return 'Estimasi panen $difference hari lagi';
-    } catch (_) {
-      return 'Estimasi panen belum tersedia';
-    }
-  }
-
-  // Mengubah placement menjadi teks
-  String _getLocation(PlantModel plant) {
-    if (plant.placement == 'indoor') {
-      return 'Dalam Ruangan';
-    }
-
-    if (plant.placement == 'outdoor') {
-      return 'Luar Ruangan';
-    }
-
-    return 'Lokasi belum tersedia';
-  }
+  String _getPlacement(PlantModel plant) => plant.placementText;
 
   // Menampilkan card tanaman
 Widget _buildPlantCard(PlantModel plant) {
@@ -288,16 +246,15 @@ Widget _buildPlantCard(PlantModel plant) {
       name: plant.label.isNotEmpty
           ? plant.label
           : plant.displayName,
-      location: _getLocation(plant),
+      placement: _getPlacement(plant),
       harvest: _getHarvestText(plant),
-      maturity: plant.maturity,
       healthy: plant.isHealthy,
       iconAsset: _plantIcon,
       imageUrl: plant.coverPhotoUrl,
 
       // Buka Detail Plant ketika card diklik.
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => PlantDetailPage(
@@ -305,6 +262,11 @@ Widget _buildPlantCard(PlantModel plant) {
             ),
           ),
         );
+
+        // Panen, siram, atau akhiri tracking di halaman detail mengubah daftar.
+        if (mounted) {
+          setState(_loadPlants);
+        }
       },
     ),
   );

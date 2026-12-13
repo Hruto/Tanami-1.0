@@ -2,29 +2,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constant/app_colors.dart';
-import '../../../../core/api/api_config.dart';
 
 /// Kartu tanaman khusus halaman Garden.
 class GardenPlantCard extends StatelessWidget {
   final String name;
-  final String location;
+  final String placement;
   final String harvest;
   final bool? healthy;
   final String iconAsset;
   final String? imageUrl;
   final VoidCallback? onTap;
-  final int? maturity;
 
   const GardenPlantCard({
     super.key,
     required this.name,
-    required this.location,
+    required this.placement,
     required this.harvest,
     required this.healthy,
     required this.iconAsset,
     this.imageUrl,
     this.onTap,
-    this.maturity,
   });
 
   Widget _buildPlantPlaceholder() => Center(
@@ -39,18 +36,11 @@ class GardenPlantCard extends StatelessWidget {
     ),
   );
 
-  String? _resolveImageUrl(String? path) {
-    if (path == null || path.trim().isEmpty) return null;
-    final imageUri = Uri.parse(path);
-    if (imageUri.hasScheme) return path;
-    final apiUri = Uri.parse(ApiConfig.baseUrl);
-    final backendUri = apiUri.replace(path: '', query: null, fragment: null);
-    return backendUri.resolve(path).toString();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final resolvedImageUrl = _resolveImageUrl(imageUrl);
+    // URL sudah dibuat absolut oleh PlantModel (ApiConfig.resolveMediaUrl).
+    final resolvedImageUrl =
+        (imageUrl == null || imageUrl!.trim().isEmpty) ? null : imageUrl!.trim();
     final statusText = healthy == null
         ? 'Belum terdeteksi'
         : healthy!
@@ -136,32 +126,6 @@ class GardenPlantCard extends StatelessWidget {
                         color: AppColors.darkGreen,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/placement.svg',
-                          width: 14,
-                          height: 14,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.mediumGreen, BlendMode.srcIn,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            location,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: 'Alexandria',
-                              fontSize: 10,
-                              color: AppColors.grey,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                     const SizedBox(height: 7),
 
                     // Status kesehatan
@@ -182,6 +146,34 @@ class GardenPlantCard extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 5),
+
+                    // Penempatan tanaman (dalam / luar ruangan)
+                    Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/placement.svg',
+                          width: 13,
+                          height: 13,
+                          colorFilter: const ColorFilter.mode(
+                            AppColors.mediumGreen, BlendMode.srcIn,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            placement,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Alexandria',
+                              fontSize: 10,
+                              color: AppColors.grey,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 3),
 

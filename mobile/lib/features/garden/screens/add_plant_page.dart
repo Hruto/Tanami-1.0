@@ -22,12 +22,8 @@ class _AddPlantPageState extends State<AddPlantPage> {
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _selectedImage;
   Uint8List? _selectedImageBytes;
-  // Menyimpan ID tanaman jika data berhasil dibuat,
-  // tetapi upload foto belum berhasil.
-  String? _createdPlantId;
   DateTime? _seedlingDate;
   DateTime? _gardenPlantingDate;
-  String _placement = 'indoor';
   String _irrigationSchedule = 'every_3_5_days';
   bool _isSubmitting = false;
   bool _showValidationErrors = false;
@@ -394,22 +390,16 @@ ThemeData _datePickerTheme(BuildContext context) {
       _isSubmitting = true;
     });
     try {
-      // Buat data tanaman jika belum pernah berhasil dibuat.
-      if (_createdPlantId == null) {
-        final plant = await _plantService.createPlant(
-          farmId: widget.farmId!,
-          label: _nameController.text.trim(),
-          variety: _typeController.text.trim(),
-          nurseryStartedAt: _seedlingDate!,
-          plantedAt: _gardenPlantingDate!,
-          placement: _placement,
-          irrigationSchedule: _irrigationSchedule,
-        );
-        _createdPlantId = plant.id;
-      }
-      // Upload foto dokumentasi tanaman.
-      await _plantService.uploadPlantPhoto(
-        plantId: _createdPlantId!,
+      // Satu panggilan: tanaman dan foto sampulnya dibuat sekaligus
+      // (POST /farms/{id}/plants/with-photo), jadi tidak ada keadaan
+      // "tanaman sudah dibuat tetapi foto gagal".
+      await _plantService.createPlantWithPhoto(
+        farmId: widget.farmId!,
+        label: _nameController.text.trim(),
+        variety: _typeController.text.trim(),
+        nurseryStartedAt: _seedlingDate!,
+        plantedAt: _gardenPlantingDate!,
+        irrigationSchedule: _irrigationSchedule,
         imageBytes: _selectedImageBytes!,
         fileName: _selectedImage!.name,
       );
@@ -425,13 +415,7 @@ ThemeData _datePickerTheme(BuildContext context) {
           (normalizedError.contains('mangga') ||
               normalizedError.contains('jeruk') ||
               normalizedError.contains('tomat'));
-      if (_createdPlantId != null) {
-        _showMessage(
-          'Data tanaman sudah dibuat, tetapi foto gagal diunggah. '
-          'Tekan Simpan untuk mencoba upload kembali. '
-          'Detail: $errorMessage',
-        );
-      } else if (isPlantTypeValidationError) {
+      if (isPlantTypeValidationError) {
         // Tampilkan pesan asli dari backend tepat di bawah field jenis tanaman.
         setState(() {
           _typeServerError = errorMessage;
@@ -557,14 +541,6 @@ ThemeData _datePickerTheme(BuildContext context) {
                               onTap: _selectGardenPlantingDate,
                               errorText: _gardenPlantingDateError,
                             ),
-                            const SizedBox(height: 16),
-                            // Lokasi penempatan
-                            const Text(
-                              'Lokasi Penempatan',
-                              style: _labelStyle,
-                            ),
-                            const SizedBox(height: 7),
-                            _placementSelector(),
                             const SizedBox(height: 16),
                             // Jadwal penyiraman
                             GardenDropdownField(
@@ -777,69 +753,6 @@ ThemeData _datePickerTheme(BuildContext context) {
             icon,
             color: Colors.white,
             size: 20,
-          ),
-        ),
-      ),
-    );
-  }
-  // Selector indoor / outdoor
-  Widget _placementSelector() {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        color: AppColors.fieldBackground,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: Row(
-          children: [
-            Expanded(
-              child: _placementItem(
-                value: 'indoor',
-                label: 'Dalam Ruangan',
-              ),
-            ),
-            Expanded(
-              child: _placementItem(
-                value: 'outdoor',
-                label: 'Luar Ruangan',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-  Widget _placementItem({
-    required String value,
-    required String label,
-  }) {
-    final isSelected = _placement == value;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _placement = value;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.mediumGreen
-              : AppColors.fieldBackground,
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Alexandria',
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: isSelected
-                ? Colors.white
-                : AppColors.mediumGreen,
           ),
         ),
       ),
