@@ -164,8 +164,12 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
+      // Backend menerima email atau username pada kolom yang sama.
+      final identity = _usernameController.text.trim();
+
       final request = LoginRequest(
-        username: _usernameController.text.trim(),
+        email: identity.contains('@') ? identity : null,
+        username: identity.contains('@') ? null : identity,
         password: _passwordController.text,
       );
 
@@ -202,7 +206,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
- @override
 Widget build(BuildContext context) {
   return Scaffold(
     backgroundColor: AppColors.background,
