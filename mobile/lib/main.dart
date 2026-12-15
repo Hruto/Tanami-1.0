@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'core/session/session_manager.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/screens/welcome_page.dart';
 import 'features/auth/screens/login_page.dart';
@@ -20,6 +21,7 @@ class TanamiApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Tanami',
       theme: AppTheme.lightTheme,
+      navigatorKey: SessionManager.navigatorKey,
       initialRoute: '/',
       routes: {
         '/': (context) => const WelcomePage(),
