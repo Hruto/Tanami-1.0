@@ -22,12 +22,8 @@ class _AddPlantPageState extends State<AddPlantPage> {
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _selectedImage;
   Uint8List? _selectedImageBytes;
-  // Menyimpan ID tanaman jika data berhasil dibuat,
-  // tetapi upload foto belum berhasil.
-  String? _createdPlantId;
   DateTime? _seedlingDate;
   DateTime? _gardenPlantingDate;
-  String _placement = 'indoor';
   String _irrigationSchedule = 'every_3_5_days';
   bool _isSubmitting = false;
   bool _showValidationErrors = false;
@@ -36,7 +32,6 @@ class _AddPlantPageState extends State<AddPlantPage> {
   // Asset icons
   static const String _backIcon = 'assets/icons/back.svg';
   static const String _uploadIcon = 'assets/icons/image_add.svg';
-  static const String _nameIcon = 'assets/icons/Pencil.svg';
   static const String _calendarIcon = 'assets/icons/calendar.svg';
   static const String _pencilIcon = 'assets/icons/pencil.svg';
   static const String _treePalmIcon = 'assets/icons/tree_Palm.svg';
@@ -318,106 +313,7 @@ ThemeData _datePickerTheme(BuildContext context) {
   });
 }
 
-Future<void> _showPhotoSourcePicker() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.lightGreen,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Pilih Foto Tanaman',
-                  style: TextStyle(
-                    fontFamily: 'Alexandria',
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                _photoSourceOption(
-                  icon: Icons.camera_alt_outlined,
-                  label: 'Ambil Foto',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _pickImage(ImageSource.camera);
-                  },
-                ),
-                const SizedBox(height: 10),
-                _photoSourceOption(
-                  icon: Icons.photo_library_outlined,
-                  label: 'Pilih dari Galeri',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _pickImage(ImageSource.gallery);
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-  Widget _photoSourceOption({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 15,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.fieldBackground,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: AppColors.mediumGreen,
-              size: 23,
-            ),
-            const SizedBox(width: 14),
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Alexandria',
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGreen,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-  // Pilih foto dari kamera atau galeri
+
   Future<void> _pickImage(ImageSource source) async {
     try {
       final image = await _imagePicker.pickImage(
@@ -435,6 +331,7 @@ Future<void> _showPhotoSourcePicker() async {
       if (!mounted) return;
       _showMessage('Gagal memilih foto: $e');
     }
+    
   }
   String? get _nameError {
     if (!_showValidationErrors) return null;
@@ -493,22 +390,16 @@ Future<void> _showPhotoSourcePicker() async {
       _isSubmitting = true;
     });
     try {
-      // Buat data tanaman jika belum pernah berhasil dibuat.
-      if (_createdPlantId == null) {
-        final plant = await _plantService.createPlant(
-          farmId: widget.farmId!,
-          label: _nameController.text.trim(),
-          variety: _typeController.text.trim(),
-          nurseryStartedAt: _seedlingDate!,
-          plantedAt: _gardenPlantingDate!,
-          placement: _placement,
-          irrigationSchedule: _irrigationSchedule,
-        );
-        _createdPlantId = plant.id;
-      }
-      // Upload foto dokumentasi tanaman.
-      await _plantService.uploadPlantPhoto(
-        plantId: _createdPlantId!,
+      // Satu panggilan: tanaman dan foto sampulnya dibuat sekaligus
+      // (POST /farms/{id}/plants/with-photo), jadi tidak ada keadaan
+      // "tanaman sudah dibuat tetapi foto gagal".
+      await _plantService.createPlantWithPhoto(
+        farmId: widget.farmId!,
+        label: _nameController.text.trim(),
+        variety: _typeController.text.trim(),
+        nurseryStartedAt: _seedlingDate!,
+        plantedAt: _gardenPlantingDate!,
+        irrigationSchedule: _irrigationSchedule,
         imageBytes: _selectedImageBytes!,
         fileName: _selectedImage!.name,
       );
@@ -524,13 +415,7 @@ Future<void> _showPhotoSourcePicker() async {
           (normalizedError.contains('mangga') ||
               normalizedError.contains('jeruk') ||
               normalizedError.contains('tomat'));
-      if (_createdPlantId != null) {
-        _showMessage(
-          'Data tanaman sudah dibuat, tetapi foto gagal diunggah. '
-          'Tekan Simpan untuk mencoba upload kembali. '
-          'Detail: $errorMessage',
-        );
-      } else if (isPlantTypeValidationError) {
+      if (isPlantTypeValidationError) {
         // Tampilkan pesan asli dari backend tepat di bawah field jenis tanaman.
         setState(() {
           _typeServerError = errorMessage;
@@ -546,6 +431,8 @@ Future<void> _showPhotoSourcePicker() async {
       }
     }
   }
+  @override
+  
   void dispose() {
     _nameController.dispose();
     _typeController.dispose();
@@ -654,14 +541,6 @@ Future<void> _showPhotoSourcePicker() async {
                               onTap: _selectGardenPlantingDate,
                               errorText: _gardenPlantingDateError,
                             ),
-                            const SizedBox(height: 16),
-                            // Lokasi penempatan
-                            const Text(
-                              'Lokasi Penempatan',
-                              style: _labelStyle,
-                            ),
-                            const SizedBox(height: 7),
-                            _placementSelector(),
                             const SizedBox(height: 16),
                             // Jadwal penyiraman
                             GardenDropdownField(
@@ -874,69 +753,6 @@ Future<void> _showPhotoSourcePicker() async {
             icon,
             color: Colors.white,
             size: 20,
-          ),
-        ),
-      ),
-    );
-  }
-  // Selector indoor / outdoor
-  Widget _placementSelector() {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        color: AppColors.fieldBackground,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: Row(
-          children: [
-            Expanded(
-              child: _placementItem(
-                value: 'indoor',
-                label: 'Dalam Ruangan',
-              ),
-            ),
-            Expanded(
-              child: _placementItem(
-                value: 'outdoor',
-                label: 'Luar Ruangan',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-  Widget _placementItem({
-    required String value,
-    required String label,
-  }) {
-    final isSelected = _placement == value;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _placement = value;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.mediumGreen
-              : AppColors.fieldBackground,
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Alexandria',
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: isSelected
-                ? Colors.white
-                : AppColors.mediumGreen,
           ),
         ),
       ),

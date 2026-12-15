@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constant/app_colors.dart';
 
 // Icon assets
-const String gardenNameIcon = 'assets/icons/Pencil.svg';
+const String gardenNameIcon = 'assets/icons/pencil.svg';
 const String gardenPlantTypeIcon = 'assets/icons/tree_Palm.svg';
 const String gardenCalendarIcon = 'assets/icons/calendar.svg';
 
