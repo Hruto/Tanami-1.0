@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constant/app_colors.dart';
+import '../services/disease_api_service.dart';
 
 class DiseaseFeedbackPage extends StatefulWidget {
+  final String scanId;
   final String diseaseName;
   final String status;
 
   const DiseaseFeedbackPage({
     super.key,
+    required this.scanId,
     required this.diseaseName,
     required this.status,
   });
@@ -35,25 +38,57 @@ class _DiseaseFeedbackPageState
     super.dispose();
   }
 
-void _submitFeedback() {
-  if (_rating == 0) {
+  final DiseaseApiService _service = DiseaseApiService();
+
+  // Backend hanya mengenal "sesuai" atau "tidak sesuai". Bintang 4-5 dianggap
+  // sesuai; jumlah bintang tetap dikirim di komentar agar tidak hilang.
+  Future<void> _submitFeedback() async {
+    if (_isSubmitting) return;
+
+    if (_rating == 0) {
+      setState(() {
+        _showRatingWarning = true;
+      });
+      return;
+    }
+
     setState(() {
-      _showRatingWarning = true;
+      _isSubmitting = true;
+      _showRatingWarning = false;
     });
-    return;
+
+    final typed = _commentController.text.trim();
+    final comment =
+        typed.isEmpty ? 'Rating $_rating/5' : 'Rating $_rating/5. $typed';
+
+    try {
+      await _service.sendFeedback(
+        scanId: widget.scanId,
+        correct: _rating >= 4,
+        comment: comment,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Terima kasih atas umpan balikmu!')),
+      );
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
-
-  final feedback = {
-    'rating': _rating,
-    'comment': _commentController.text.trim(),
-    'disease_name': widget.diseaseName,
-    'status': widget.status,
-  };
-
-  debugPrint('Dummy feedback: $feedback');
-
-  Navigator.pop(context, true);
-}
 
   Widget _buildHeader() {
     return Container(

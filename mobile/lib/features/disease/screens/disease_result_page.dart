@@ -6,40 +6,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constant/app_colors.dart';
+import '../models/scan_result.dart';
+import '../services/disease_api_service.dart';
 import 'disease_feedback_page.dart';
 
-class DiseaseResultPage extends StatelessWidget {
+class DiseaseResultPage extends StatefulWidget {
   final XFile image;
-  final Map<String, dynamic> response;
+  final ScanResult result;
 
   const DiseaseResultPage({
     super.key,
     required this.image,
-    required this.response,
+    required this.result,
   });
 
-  Map<String, dynamic> get _data =>
-      response['data'] as Map<String, dynamic>? ?? {};
+  @override
+  State<DiseaseResultPage> createState() => _DiseaseResultPageState();
+}
 
-  Map<String, dynamic> get _result =>
-      _data['result'] as Map<String, dynamic>? ?? {};
+class _DiseaseResultPageState extends State<DiseaseResultPage> {
+  final DiseaseApiService _service = DiseaseApiService();
 
-  Map<String, dynamic>? get _top {
-    final value = _result['top'];
-    if (value is Map<String, dynamic>) return value;
-    return null;
-  }
+  bool _isConfirming = false;
+  bool _confirmed = false;
 
-  String get _status => _data['status']?.toString() ?? 'unknown';
+  XFile get image => widget.image;
 
-  double get _confidence {
-    final value = _data['confidence'];
-    if (value is num) return value.toDouble().clamp(0.0, 1.0);
-    return 0;
-  }
+  ScanResult get _result => widget.result;
+
+  String get _status => _result.status;
+
+  double get _confidence => _result.confidence.clamp(0.0, 1.0);
 
   String get _plantName {
-    switch (_data['commodity_code']) {
+    switch (_result.commodityCode) {
       case 'mango':
         return 'Mangga';
       case 'citrus':
@@ -76,7 +76,7 @@ class DiseaseResultPage extends StatelessWidget {
     switch (_status) {
       case 'confident':
       case 'uncertain':
-        return _top?['label']?.toString() ?? 'Penyakit';
+        return _result.title.isNotEmpty ? _result.title : 'Penyakit';
 
       case 'unknown':
         return 'Penyakit Tidak Dikenal';
@@ -89,12 +89,8 @@ class DiseaseResultPage extends StatelessWidget {
     }
   }
 
-  String get _scientificName {
-    final detail =
-        response['disease_detail'] as Map<String, dynamic>? ?? {};
-
-    return detail['scientific_name']?.toString() ?? '';
-  }
+  // Nama ilmiah belum disediakan backend pada hasil scan.
+  String get _scientificName => '';
 
   bool get _isUnknown => _status == 'unknown';
 
@@ -149,23 +145,136 @@ class DiseaseResultPage extends StatelessWidget {
   }
 
 
-Future<void> _goToFeedback(BuildContext context) async {
-  final submitted = await Navigator.push<bool>(
-    context,
-    MaterialPageRoute<bool>(
-      builder: (_) => DiseaseFeedbackPage(
-        diseaseName: _title,
-        status: _status,
+  Future<void> _goToFeedback(BuildContext context) async {
+    final scanId = _result.id;
+
+    // Scan yang tidak tersimpan tidak punya id, jadi tidak bisa diberi umpan balik.
+    if (scanId == null) {
+      Navigator.pop(context, true);
+      return;
+    }
+
+    final submitted = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => DiseaseFeedbackPage(
+          scanId: scanId,
+          diseaseName: _title,
+          status: _status,
+        ),
       ),
-    ),
-  );
+    );
 
-  if (!context.mounted || submitted != true) return;
+    if (!context.mounted || submitted != true) return;
 
-  // Feedback selesai.
-  // Kembali ke halaman sebelumnya, yaitu Detail Plant.
-  Navigator.pop(context, true);
-}
+    // Feedback selesai. Kembali ke halaman Detail Tanaman.
+    Navigator.pop(context, true);
+  }
+
+  Future<void> _confirmDisease() async {
+    final scanId = _result.id;
+
+    if (scanId == null || _isConfirming) return;
+
+    setState(() => _isConfirming = true);
+
+    try {
+      await _service.confirmDisease(scanId);
+
+      if (!mounted) return;
+
+      setState(() => _confirmed = true);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Penyakit dicatat pada tanaman ini.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) setState(() => _isConfirming = false);
+    }
+  }
+
+  // Tombol konfirmasi hanya muncul bila backend mengizinkan.
+  Widget _buildConfirmCard() {
+    if (!_result.canConfirm && !_confirmed) return const SizedBox.shrink();
+
+    final delay = _result.delayPreviewDays;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.10),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Apakah penyakit ini benar?',
+            style: TextStyle(
+              fontFamily: 'Alexandria',
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.darkGreen,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            delay > 0
+                ? 'Jika kamu membenarkannya, perkiraan panen bisa mundur sekitar $delay hari.'
+                : 'Jika kamu membenarkannya, penyakit dicatat pada tanaman ini.',
+            style: const TextStyle(
+              fontFamily: 'Alexandria',
+              fontSize: 11,
+              height: 1.35,
+              color: AppColors.grey,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: ElevatedButton(
+              onPressed: (_confirmed || _isConfirming) ? null : _confirmDisease,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.mediumGreen,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppColors.lightGreen,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Text(
+                _confirmed
+                    ? 'Sudah dikonfirmasi'
+                    : (_isConfirming ? 'Memproses...' : 'Ya, konfirmasi penyakit'),
+                style: const TextStyle(
+                  fontFamily: 'Alexandria',
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildHeader(BuildContext context) {
     return Container(
@@ -621,7 +730,7 @@ Future<void> _goToFeedback(BuildContext context) async {
   }
 
   Widget _buildAdviceCard() {
-    final advice = response['advice'] as List<dynamic>? ?? [];
+    final advice = _result.adviceItems;
 
     if (advice.isEmpty) return const SizedBox.shrink();
 
@@ -633,8 +742,7 @@ Future<void> _goToFeedback(BuildContext context) async {
   }
 
   Widget _buildRecommendationCard() {
-    final recommendations =
-        response['recommendations'] as List<dynamic>? ?? [];
+    final recommendations = _result.recommendationItems;
 
     if (recommendations.isEmpty) {
       return const SizedBox.shrink();
@@ -846,6 +954,10 @@ Future<void> _goToFeedback(BuildContext context) async {
                           _buildAdviceCard(),
                           const SizedBox(height: 14),
                           _buildRecommendationCard(),
+                          if (_result.canConfirm || _confirmed) ...[
+                            const SizedBox(height: 14),
+                            _buildConfirmCard(),
+                          ],
                         ],
                         const SizedBox(height: 20),
 
