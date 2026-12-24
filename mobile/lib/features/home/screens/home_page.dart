@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constant/app_colors.dart';
+import '../../../shared/app_navigation.dart';
 import '../../../shared/bottom_nav_bar.dart';
 
 import '../models/home_model.dart';
@@ -28,10 +28,7 @@ class _DashboardData {
   final HomeModel home;
   final List<FarmModel> farms;
 
-  const _DashboardData({
-    required this.home,
-    required this.farms,
-  });
+  const _DashboardData({required this.home, required this.farms});
 }
 
 class HomePage extends StatefulWidget {
@@ -60,8 +57,34 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
+    // Mengambil tab terakhir dari navigasi bersama.
+    _selectedIndex = AppNavigation.homeTab.value;
+
+    // Mendengarkan perubahan tab dari halaman lain.
+    AppNavigation.homeTab.addListener(_handleHomeTabChanged);
+
     _dashboardFuture = _loadDashboard();
     _loadUserProfile();
+  }
+
+  // Memperbarui tab ketika ada perubahan dari halaman lain.
+  void _handleHomeTabChanged() {
+    if (!mounted) return;
+
+    final newIndex = AppNavigation.homeTab.value;
+
+    if (_selectedIndex == newIndex) return;
+
+    setState(() {
+      _selectedIndex = newIndex;
+    });
+  }
+
+  @override
+  void dispose() {
+    // Melepas listener agar tidak terjadi memory leak.
+    AppNavigation.homeTab.removeListener(_handleHomeTabChanged);
+    super.dispose();
   }
 
   // Mengambil profil pengguna yang sedang login
@@ -72,9 +95,7 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
 
       setState(() {
-        _userName = user.fullName.isNotEmpty
-            ? user.fullName
-            : 'Pengguna';
+        _userName = user.fullName.isNotEmpty ? user.fullName : 'Pengguna';
       });
     } catch (e) {
       debugPrint('Gagal mengambil profil pengguna: $e');
@@ -82,111 +103,85 @@ class _HomePageState extends State<HomePage> {
   }
 
   // Mengambil data Home, Farms, dan Plants
+  Future<_DashboardData> _loadDashboard({String? preferredFarmId}) async {
+    final homeData = await _homeService.getHomeData();
+    final farmsData = await _farmService.getFarms();
 
-Future<_DashboardData> _loadDashboard({
-  String? preferredFarmId,
-}) async {
-  final homeData = await _homeService.getHomeData();
-  final farmsData = await _farmService.getFarms();
+    final prefs = await SharedPreferences.getInstance();
 
-  final prefs = await SharedPreferences.getInstance();
+    final savedFarmId = preferredFarmId ?? prefs.getString('selected_farm_id');
 
-  final savedFarmId =
-      preferredFarmId ?? prefs.getString('selected_farm_id');
+    if (farmsData.isNotEmpty) {
+      final selectedFarm = farmsData.firstWhere(
+        (farm) => farm.id == savedFarmId,
+        orElse: () => farmsData.first,
+      );
 
-  if (farmsData.isNotEmpty) {
-    final selectedFarm = farmsData.firstWhere(
-      (farm) => farm.id == savedFarmId,
-      orElse: () => farmsData.first,
-    );
+      _selectedFarmId = selectedFarm.id;
 
-    _selectedFarmId = selectedFarm.id;
+      await prefs.setString('selected_farm_id', selectedFarm.id);
 
-    await prefs.setString(
-      'selected_farm_id',
-      selectedFarm.id,
-    );
+      _plantsFuture = _plantService.getPlants(selectedFarm.id);
+    } else {
+      _selectedFarmId = null;
+      _plantsFuture = Future.value([]);
 
-    _plantsFuture = _plantService.getPlants(selectedFarm.id);
-  } else {
-    _selectedFarmId = null;
-    _plantsFuture = Future.value([]);
+      await prefs.remove('selected_farm_id');
+    }
 
-    await prefs.remove('selected_farm_id');
+    return _DashboardData(home: homeData, farms: farmsData);
   }
 
-  return _DashboardData(
-    home: homeData,
-    farms: farmsData,
-  );
-}
-
-
   // Mengambil ulang data dashboard
-
-void _retryFetchData() {
-  setState(() {
-    _dashboardFuture = _loadDashboard(
-      preferredFarmId: _selectedFarmId,
-    );
-  });
-}
-
+  void _retryFetchData() {
+    setState(() {
+      _dashboardFuture = _loadDashboard(preferredFarmId: _selectedFarmId);
+    });
+  }
 
   // Mengganti kebun dan memperbarui data tanaman
+  void _onFarmSelected(FarmModel farm) {
+    if (_selectedFarmId == farm.id) return;
 
+    setState(() {
+      _selectedFarmId = farm.id;
+      _plantsFuture = _plantService.getPlants(farm.id);
+    });
 
-void _onFarmSelected(FarmModel farm) {
-  if (_selectedFarmId == farm.id) return;
+    _saveSelectedFarm(farm.id);
+  }
 
-  setState(() {
-    _selectedFarmId = farm.id;
-    _plantsFuture = _plantService.getPlants(farm.id);
-  });
+  Future<void> _onFarmCreated(FarmModel farm) async {
+    await _saveSelectedFarm(farm.id);
 
-  _saveSelectedFarm(farm.id);
-}
+    if (!mounted) return;
 
+    setState(() {
+      _selectedFarmId = farm.id;
+      _plantsFuture = _plantService.getPlants(farm.id);
 
+      _dashboardFuture = _loadDashboard(preferredFarmId: farm.id);
+    });
+  }
 
-Future<void> _onFarmCreated(FarmModel farm) async {
-  await _saveSelectedFarm(farm.id);
+  Future<void> _saveSelectedFarm(String farmId) async {
+    final prefs = await SharedPreferences.getInstance();
 
-  if (!mounted) return;
-
-  setState(() {
-    _selectedFarmId = farm.id;
-    _plantsFuture = _plantService.getPlants(farm.id);
-
-    _dashboardFuture = _loadDashboard(
-      preferredFarmId: farm.id,
-    );
-  });
-}
-
-
-Future<void> _saveSelectedFarm(String farmId) async {
-  final prefs = await SharedPreferences.getInstance();
-
-  await prefs.setString('selected_farm_id', farmId);
-}
-
+    await prefs.setString('selected_farm_id', farmId);
+  }
 
   // Navigasi Bottom Navigation
   void _onNavigationTap(int index) {
     if (index == 0 || index == 1 || index == 4) {
-      setState(() {
-        _selectedIndex = index;
-      });
-
+      // Memperbarui navigasi bersama.
+      // Listener akan memperbarui _selectedIndex.
+      AppNavigation.homeTab.value = index;
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          '${BottomNavBar.labels[index]} sedang disiapkan.',
-        ),
+        content: Text('${BottomNavBar.labels[index]} sedang disiapkan.'),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -194,9 +189,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
 
   // Mengubah tanggal estimasi panen menjadi teks
   String _getHarvestEstimate(PlantModel plant) {
-    final harvestDate = DateTime.tryParse(
-      plant.expectedHarvestMin ?? '',
-    );
+    final harvestDate = DateTime.tryParse(plant.expectedHarvestMin ?? '');
 
     if (harvestDate == null) {
       return 'Estimasi panen belum tersedia';
@@ -204,11 +197,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
 
     final today = DateTime.now();
 
-    final todayDate = DateTime(
-      today.year,
-      today.month,
-      today.day,
-    );
+    final todayDate = DateTime(today.year, today.month, today.day);
 
     final targetDate = DateTime(
       harvestDate.year,
@@ -246,10 +235,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
     if (_selectedFarmId == null || _plantsFuture == null) {
       return const Text(
         'Belum ada kebun yang dipilih.',
-        style: TextStyle(
-          fontSize: 12,
-          color: AppColors.grey,
-        ),
+        style: TextStyle(fontSize: 12, color: AppColors.grey),
       );
     }
 
@@ -262,9 +248,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(
-                color: AppColors.mediumGreen,
-              ),
+              child: CircularProgressIndicator(color: AppColors.mediumGreen),
             ),
           );
         }
@@ -275,17 +259,12 @@ Future<void> _saveSelectedFarm(String farmId) async {
             children: [
               const Text(
                 'Gagal mengambil data tanaman.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.red,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.red),
               ),
               TextButton(
                 onPressed: () {
                   setState(() {
-                    _plantsFuture = _plantService.getPlants(
-                      _selectedFarmId!,
-                    );
+                    _plantsFuture = _plantService.getPlants(_selectedFarmId!);
                   });
                 },
                 child: const Text('Coba Lagi'),
@@ -301,10 +280,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Text(
               'Belum ada tanaman di kebun ini.',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColors.grey,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.grey),
             ),
           );
         }
@@ -312,13 +288,9 @@ Future<void> _saveSelectedFarm(String farmId) async {
         final sortedPlants = List<PlantModel>.from(plants);
 
         sortedPlants.sort((a, b) {
-          final dateA = DateTime.tryParse(
-            a.expectedHarvestMin ?? '',
-          );
+          final dateA = DateTime.tryParse(a.expectedHarvestMin ?? '');
 
-          final dateB = DateTime.tryParse(
-            b.expectedHarvestMin ?? '',
-          );
+          final dateB = DateTime.tryParse(b.expectedHarvestMin ?? '');
 
           if (dateA == null && dateB == null) return 0;
           if (dateA == null) return 1;
@@ -356,7 +328,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
             orElse: () => dashboard.farms.first,
           );
 
-// Jika tab Kebun dipilih
+    // Jika tab Kebun dipilih
     if (_selectedIndex == 1) {
       return GardenPage(
         key: ValueKey('garden-page-${selectedFarm?.id}'),
@@ -368,7 +340,6 @@ Future<void> _saveSelectedFarm(String farmId) async {
     if (_selectedIndex == 4) {
       return const ProfilePage();
     }
-
 
     return Stack(
       children: [
@@ -395,25 +366,21 @@ Future<void> _saveSelectedFarm(String farmId) async {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                HomeHeader(
-                  userName: _userName,
-                ),
+                HomeHeader(userName: _userName),
 
                 const SizedBox(height: 18),
 
                 GardenSelector(
-                farms: dashboard.farms,
-                selectedFarmId: _selectedFarmId,
-                onFarmSelected: _onFarmSelected,
-                onFarmCreated: _onFarmCreated,
-              ),
+                  farms: dashboard.farms,
+                  selectedFarmId: _selectedFarmId,
+                  onFarmSelected: _onFarmSelected,
+                  onFarmCreated: _onFarmCreated,
+                ),
 
                 const SizedBox(height: 16),
 
                 WeatherCard(
-                  key: ValueKey(
-                    'weather-card-${selectedFarm?.id}',
-                  ),
+                  key: ValueKey('weather-card-${selectedFarm?.id}'),
                   farmId: selectedFarm?.id,
                   location: selectedFarm?.village,
                 ),
@@ -421,9 +388,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
                 const SizedBox(height: 12),
 
                 PlantSummaryCard(
-                  key: ValueKey(
-                    'summary-card-${selectedFarm?.id}',
-                  ),
+                  key: ValueKey('summary-card-${selectedFarm?.id}'),
                   farmId: selectedFarm?.id,
                 ),
 
@@ -452,9 +417,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
   // Tampilan loading dashboard
   Widget _buildLoading() {
     return const Center(
-      child: CircularProgressIndicator(
-        color: AppColors.mediumGreen,
-      ),
+      child: CircularProgressIndicator(color: AppColors.mediumGreen),
     );
   }
 
@@ -489,10 +452,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
             Text(
               error.toString(),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.grey,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.grey),
             ),
 
             const SizedBox(height: 16),
@@ -531,9 +491,7 @@ Future<void> _saveSelectedFarm(String farmId) async {
             return _buildHomeBody(snapshot.data!);
           }
 
-          return const Center(
-            child: Text('Data dashboard belum tersedia'),
-          );
+          return const Center(child: Text('Data dashboard belum tersedia'));
         },
       ),
       bottomNavigationBar: BottomNavBar(
