@@ -9,6 +9,7 @@ import '../../../core/constant/app_colors.dart';
 import '../../garden/screens/camera_capture_page.dart';
 import '../services/disease_api_service.dart';
 import 'disease_result_page.dart';
+import 'dart:math';
 
 class DiseasePreviewPage extends StatefulWidget {
   final XFile image;
@@ -28,6 +29,7 @@ class DiseasePreviewPage extends StatefulWidget {
 class _DiseasePreviewPageState
     extends State<DiseasePreviewPage> {
   late XFile _image;
+  late String _clientUuid;
   bool _isAnalyzing = false;
   final DiseaseApiService _diseaseService = DiseaseApiService();
 
@@ -39,6 +41,17 @@ class _DiseasePreviewPageState
   void initState() {
     super.initState();
     _image = widget.image;
+    _clientUuid = _newUuid();
+  }
+
+  String _newUuid() {
+    final random = Random.secure();
+    final b = List<int>.generate(16, (_) => random.nextInt(256));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-'
+        '${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
   }
 
   Future<void> _retakePhoto() async {
@@ -53,6 +66,7 @@ class _DiseasePreviewPageState
 
     setState(() {
       _image = newImage;
+      _clientUuid = _newUuid();
     });
   }
 
@@ -66,6 +80,7 @@ class _DiseasePreviewPageState
 
       final result = await _diseaseService.scanLeaf(
         plantId: widget.plantId,
+        clientUuid: _clientUuid,
         imageBytes: bytes,
         fileName: _image.name,
       );

@@ -15,6 +15,7 @@ class DiseaseApiService {
   /// Mengirim foto daun ke POST /scans.
   Future<ScanResult> scanLeaf({
     required String plantId,
+    required String clientUuid,
     required Uint8List imageBytes,
     required String fileName,
   }) async {
@@ -26,6 +27,7 @@ class DiseaseApiService {
       fields: {
         'type': 'disease',
         'plant_id': plantId,
+        'client_uuid': clientUuid,
         'captured_at': DateTime.now().toUtc().toIso8601String(),
       },
     );
