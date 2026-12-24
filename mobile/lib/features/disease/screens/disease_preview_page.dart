@@ -1,21 +1,23 @@
-
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constant/app_colors.dart';
 import '../../garden/screens/camera_capture_page.dart';
-import '../mocks/disease_mock_data.dart';
+import '../services/disease_api_service.dart';
 import 'disease_result_page.dart';
 
 class DiseasePreviewPage extends StatefulWidget {
   final XFile image;
+  final String plantId;
 
   const DiseasePreviewPage({
     super.key,
     required this.image,
+    required this.plantId,
   });
 
   @override
@@ -26,6 +28,8 @@ class DiseasePreviewPage extends StatefulWidget {
 class _DiseasePreviewPageState
     extends State<DiseasePreviewPage> {
   late XFile _image;
+  bool _isAnalyzing = false;
+  final DiseaseApiService _diseaseService = DiseaseApiService();
 
   // Ganti path ini sesuai nama file background yang kamu punya.
   static const String _backgroundAsset =
@@ -53,23 +57,99 @@ class _DiseasePreviewPageState
   }
 
   Future<void> _continueDetection() async {
-    final response = DiseaseMockData.responseFor();
+    if (_isAnalyzing) return;
 
-    final bool? completed = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute<bool>(
-        builder: (_) => DiseaseResultPage(
-          image: _image,
-          response: response,
+    setState(() => _isAnalyzing = true);
+
+    try {
+      final bytes = await _image.readAsBytes();
+
+      final result = await _diseaseService.scanLeaf(
+        plantId: widget.plantId,
+        imageBytes: bytes,
+        fileName: _image.name,
+      );
+
+      if (!mounted) return;
+
+      final bool? completed = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute<bool>(
+          builder: (_) => DiseaseResultPage(
+            image: _image,
+            result: result,
+          ),
         ),
+      );
+
+      if (!mounted) return;
+
+      if (completed == true) {
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      debugPrint('Analisis penyakit gagal: $e');
+
+      if (!mounted) return;
+
+      await _showError(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _isAnalyzing = false);
+      }
+    }
+  }
+
+  Future<void> _showError(String message) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Analisis belum berhasil',
+          style: TextStyle(
+            fontFamily: 'Alexandria',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.darkGreen,
+          ),
+        ),
+        content: Text(
+          message,
+          style: const TextStyle(
+            fontFamily: 'Alexandria',
+            fontSize: 12,
+            height: 1.4,
+            color: AppColors.grey,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: AppColors.grey),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _continueDetection();
+            },
+            child: const Text(
+              'Coba Lagi',
+              style: TextStyle(
+                color: AppColors.mediumGreen,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
-
-    if (!mounted) return;
-
-    if (completed == true) {
-      Navigator.pop(context, true);
-    }
   }
 
   Widget _buildHeader() {
@@ -185,7 +265,7 @@ class _DiseasePreviewPageState
 
   Widget _buildButton({
     required String text,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     bool primary = false,
   }) {
     return SizedBox(
@@ -298,16 +378,16 @@ class _DiseasePreviewPageState
                       const SizedBox(height: 10),
 
                       _buildButton(
-                        text: 'Lanjut Analisis',
+                        text: _isAnalyzing ? 'Menganalisis...' : 'Lanjut Analisis',
                         primary: true,
-                        onPressed: _continueDetection,
+                        onPressed: _isAnalyzing ? null : _continueDetection,
                       ),
 
                       const SizedBox(height: 10),
 
                       _buildButton(
                         text: 'Foto Ulang',
-                        onPressed: _retakePhoto,
+                        onPressed: _isAnalyzing ? null : _retakePhoto,
                       ),
                     ],
                   ),

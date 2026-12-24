@@ -9,7 +9,10 @@ import '../../../core/constant/app_colors.dart';
 import 'disease_preview_page.dart';
 
 class DiseaseCameraPage extends StatefulWidget {
-  const DiseaseCameraPage({super.key});
+  /// Tanaman yang sedang dipindai. Hasil scan disimpan ke tanaman ini.
+  final String plantId;
+
+  const DiseaseCameraPage({super.key, required this.plantId});
 
   @override
   State<DiseaseCameraPage> createState() =>
@@ -161,7 +164,7 @@ class _DiseaseCameraPageState extends State<DiseaseCameraPage> {
     final bool? completed = await Navigator.push<bool>(
       context,
       MaterialPageRoute<bool>(
-        builder: (_) => DiseasePreviewPage(image: image),
+        builder: (_) => DiseasePreviewPage(image: image, plantId: widget.plantId),
       ),
     );
 
