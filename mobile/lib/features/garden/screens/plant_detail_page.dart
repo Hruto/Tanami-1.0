@@ -16,7 +16,10 @@ import '../services/plant_service.dart';
 class PlantDetailPage extends StatefulWidget {
   final PlantModel plant;
 
-  const PlantDetailPage({super.key, required this.plant});
+  const PlantDetailPage({
+    super.key,
+    required this.plant,
+  });
 
   @override
   State<PlantDetailPage> createState() => _PlantDetailPageState();
@@ -84,8 +87,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
       _photos = photos ?? _photos;
       _timeline = timeline ?? _timeline;
       _scans = scans ?? _scans;
-      _partialError =
-          plant == null ||
+      _partialError = plant == null ||
           progress == null ||
           photos == null ||
           timeline == null ||
@@ -95,7 +97,9 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   }
 
   void _message(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text)),
+    );
   }
 
   /// Menjalankan aksi yang memanggil API dengan penanda sibuk dan pesan galat.
@@ -148,9 +152,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     final max = _plant.expectedHarvestMax;
 
     if (min == null || min.isEmpty) return 'Belum tersedia';
-    if (max == null || max.isEmpty || max == min) {
-      return FormatUtils.date(min);
-    }
+    if (max == null || max.isEmpty || max == min) return FormatUtils.date(min);
 
     return '${FormatUtils.date(min)} - ${FormatUtils.date(max)}';
   }
@@ -225,8 +227,9 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   Widget _photoPlaceholder() {
     return Container(
       color: AppColors.lightGreen,
-      child: const Center(
-        child: Icon(Icons.eco_outlined, size: 62, color: AppColors.mediumGreen),
+      child: Center(
+        child: _svg('$_icons/tree_Palm.svg',
+            size: 62, color: AppColors.mediumGreen),
       ),
     );
   }
@@ -253,24 +256,19 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
 
   Widget _detailInfoRow(String label, String value) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            height: 1.4,
-            color: AppColors.grey,
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: AppColors.grey),
           ),
         ),
-        const SizedBox(width: 12),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontSize: 12,
-              height: 1.4,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: AppColors.darkGreen,
             ),
@@ -332,10 +330,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontSize: 9, color: AppColors.grey),
-                ),
+                Text(title, style: const TextStyle(fontSize: 9, color: AppColors.grey)),
                 const SizedBox(height: 3),
                 Text(
                   value,
@@ -360,7 +355,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     required String imagePath,
     required String message,
     required double minHeight,
-    String? subtitle,
+    String subtitle =
+        'Mulai tambahkan aktivitas pertumbuhan tanamanmu untuk melihatnya di sini.',
     Widget? action,
     double imageHeight = 145,
   }) {
@@ -394,7 +390,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    subtitle ?? 'Mulai tambahkan aktivitas pertumbuhan tanamanmu untuk melihatnya di sini.',
+                    subtitle,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 10,
@@ -406,7 +402,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
               ),
             ),
           ),
-          if (action != null) ...[const SizedBox(height: 10), action],
+          if (action != null) ...[
+            const SizedBox(height: 10),
+            action,
+          ],
         ],
       ),
     );
@@ -441,17 +440,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     );
   }
 
-  String _placementLabel(String? placement) {
-    switch (placement) {
-      case 'indoor':
-        return 'Dalam ruangan';
-      case 'outdoor':
-        return 'Luar ruangan';
-      default:
-        return 'Lokasi belum diatur';
-    }
-  }
-
   Widget _plantHero() {
     return Container(
       margin: const EdgeInsets.fromLTRB(18, 4, 18, 14),
@@ -480,7 +468,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Nama tanaman di kiri dan status kesehatan di kanan.
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -503,10 +490,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                     _statusChip(_plant.healthLabel, _healthColor()),
                   ],
                 ),
-
-                const SizedBox(height: 7),
-
-                // Jenis tanaman di kiri dan lokasi di kanan.
+                const SizedBox(height: 5),
                 Row(
                   children: [
                     Expanded(
@@ -517,8 +501,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                               _plant.variety!.isNotEmpty)
                             _plant.variety!,
                         ].join(' - '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -526,15 +508,16 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    _svg(
-                      '$_icons/placement.svg',
-                      size: 14,
-                      color: AppColors.grey,
-                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    _svg('$_icons/placement.svg',
+                        size: 14, color: AppColors.mediumGreen),
                     const SizedBox(width: 5),
                     Text(
-                      _placementLabel(_plant.placement),
+                      _plant.placementText,
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.grey,
@@ -542,26 +525,31 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                     ),
                   ],
                 ),
-
+                if (_plant.healthStatusReason != null &&
+                    _plant.healthStatusReason!.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    _plant.healthStatusReason!,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      height: 1.3,
+                      color: AppColors.grey,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 17),
-
-                // Informasi detail tanaman: label di kiri, nilai di kanan.
                 _detailInfoRow(
                   'Tanggal Tanam',
                   FormatUtils.date(_plant.plantedAt),
                 ),
                 const SizedBox(height: 4),
-
-                _detailInfoRow('Usia Tanam', '${_plant.ageDays} Hari'),
+                _detailInfoRow('Usia Tanaman', '${_plant.ageDays} Hari'),
                 const SizedBox(height: 4),
-
                 _detailInfoRow('Fase', _phaseText()),
-
                 if (_plant.quantity > 1) ...[
                   const SizedBox(height: 4),
                   _detailInfoRow('Jumlah', '${_plant.quantity} tanaman'),
                 ],
-
                 if (_plant.isEnded) ...[
                   const SizedBox(height: 4),
                   _detailInfoRow(
@@ -599,9 +587,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         children: [
           _sectionTitle('Progres Menuju Panen'),
           Text(
-            harvested
-                ? 'Estimasi panen berikutnya:'
-                : 'Estimasi tanggal panen:',
+            harvested ? 'Estimasi panen berikutnya:' : 'Estimasi tanggal panen:',
             style: const TextStyle(fontSize: 11, color: AppColors.grey),
           ),
           const SizedBox(height: 5),
@@ -618,10 +604,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5, //
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: chipColor,
                   borderRadius: BorderRadius.circular(18),
@@ -676,11 +660,13 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         icon: iconAsset == null
             ? const SizedBox.shrink()
             : _svg(iconAsset, size: 20, color: fg),
-        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: outlined
-              ? AppColors.lightGreen
-              : AppColors.mediumGreen,
+          backgroundColor:
+              outlined ? AppColors.lightGreen : AppColors.mediumGreen,
           foregroundColor: fg,
           disabledBackgroundColor: AppColors.lightGreen,
           elevation: 0,
@@ -704,10 +690,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             children: [
               Expanded(child: _sectionTitle('Jadwal Penyiraman')),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.mediumGreen,
                   borderRadius: BorderRadius.circular(18),
@@ -833,7 +817,9 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     // CameraCapturePage mengembalikan XFile dari kamera atau galeri.
     final image = await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(builder: (_) => const CameraCapturePage()),
+      MaterialPageRoute(
+        builder: (_) => const CameraCapturePage(),
+      ),
     );
 
     if (image == null || !mounted) return;
@@ -884,7 +870,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 ),
                 if (!isLast)
                   Expanded(
-                    child: Container(width: 2, color: AppColors.lightGreen),
+                    child: Container(
+                      width: 2,
+                      color: AppColors.lightGreen,
+                    ),
                   ),
               ],
             ),
@@ -992,7 +981,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     return Container(
       color: AppColors.lightGreen,
       alignment: Alignment.center,
-      child: _svg('$_icons/camera.svg', size: 28, color: AppColors.mediumGreen),
+      child: _svg('$_icons/camera.svg',
+          size: 28, color: AppColors.mediumGreen),
     );
   }
 
@@ -1013,12 +1003,14 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         message: 'Belum ada riwayat pertumbuhan',
         minHeight: 335,
         imageHeight: 145,
-        subtitle: 'Unggah foto pertamamu untuk memantau pertumbuhan tanaman dari waktu ke waktu.',
+        subtitle:
+            'Unggah foto pertamamu untuk memantau pertumbuhan tanaman dari waktu ke waktu.',
         action: upload,
       );
     }
 
-    final visiblePhotos = _showAllPhotos ? _photos : _photos.take(3).toList();
+    final visiblePhotos =
+        _showAllPhotos ? _photos : _photos.take(3).toList();
 
     return _card(
       child: Column(
@@ -1030,11 +1022,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
               if (upload != null)
                 TextButton.icon(
                   onPressed: _busy ? null : _addJournalPhoto,
-                  icon: _svg(
-                    '$_icons/camera.svg',
-                    size: 18,
-                    color: AppColors.lightGreen,
-                  ),
+                  icon: _svg('$_icons/camera.svg',
+                      size: 18, color: AppColors.lightGreen),
                   label: const Text(
                     'Unggah Foto',
                     style: TextStyle(
@@ -1065,10 +1054,9 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
           ),
           if (_photos.length > 3)
             _primaryButton(
-              label: _showAllPhotos
-                  ? 'Tampilkan Lebih Sedikit'
-                  : 'Selengkapnya',
-              onPressed: () => setState(() => _showAllPhotos = !_showAllPhotos),
+              label: _showAllPhotos ? 'Tampilkan Lebih Sedikit' : 'Selengkapnya',
+              onPressed: () =>
+                  setState(() => _showAllPhotos = !_showAllPhotos),
             ),
         ],
       ),
@@ -1090,8 +1078,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 child: Image.network(
                   photo.imageUrl,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) =>
-                      SizedBox(height: 160, child: _journalImagePlaceholder()),
+                  errorBuilder: (_, _, _) => SizedBox(
+                    height: 160,
+                    child: _journalImagePlaceholder(),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1113,7 +1103,9 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   Future<void> _startDiseaseScan() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => DiseaseCameraPage(plantId: _plant.id)),
+      MaterialPageRoute(
+        builder: (_) => DiseaseCameraPage(plantId: _plant.id),
+      ),
     );
 
     if (mounted) await _loadAll();
@@ -1146,11 +1138,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                     width: 46,
                     height: 46,
                     color: AppColors.lightGreen,
-                    child: _svg(
-                      '$_icons/tree_Palm.svg',
-                      size: 24,
-                      color: AppColors.mediumGreen,
-                    ),
+                    child: _svg('$_icons/tree_Palm.svg',
+                        size: 24, color: AppColors.mediumGreen),
                   )
                 : Image.network(
                     item.thumbnailUrl!,
@@ -1208,7 +1197,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         title: 'Riwayat Kesehatan Tanaman',
         imagePath: '$_images/empty_health.svg',
         message: 'Belum ada riwayat kesehatan tanaman',
-        subtitle: 'Pindai tanamanmu untuk mulai memantau kondisi kesehatannya.',
+        subtitle:
+            'Pindai tanamanmu untuk mulai memantau kondisi kesehatannya.',
         minHeight: 335,
         imageHeight: 145,
         action: scanButton,
@@ -1217,7 +1207,9 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
 
     final latestScan = _scans.first;
     final isHealthy = latestScan.isHealthy == true;
-    final statusTitle = isHealthy ? 'Kondisi Prima!' : latestScan.title;
+    final statusTitle = isHealthy
+        ? 'Kondisi Prima!'
+        : latestScan.title;
 
     return _card(
       child: Column(
@@ -1284,7 +1276,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
               Expanded(
                 child: Text(
                   'Pengecekan terakhir: ${FormatUtils.date(latestScan.capturedAt)}',
-                  style: const TextStyle(fontSize: 10, color: AppColors.grey),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.grey,
+                  ),
                 ),
               ),
               if (_scans.length > 1)
@@ -1301,7 +1296,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 ),
             ],
           ),
-          if (scanButton != null) ...[const SizedBox(height: 4), scanButton],
+          if (scanButton != null) ...[
+            const SizedBox(height: 4),
+            scanButton,
+          ],
         ],
       ),
     );
@@ -1371,26 +1369,26 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     final kind = entry.kind;
     final text = '${entry.title} ${entry.subtitle ?? ''}'.toLowerCase();
 
-    final isWatering =
-        kind == 'care' ||
+    final isWatering = kind == 'care' ||
         kind == 'watering' ||
         text.contains('siram') ||
         text.contains('watering');
     final isPhoto = kind == 'photo' || text.contains('foto');
 
     if (isWatering) {
-      return _svg(
-        '$_icons/watering_can.svg',
-        size: 21,
-        color: AppColors.darkGreen,
-      );
+      return _svg('$_icons/watering_can.svg',
+          size: 21, color: AppColors.darkGreen);
     }
 
     if (isPhoto) {
       return _svg('$_icons/camera.svg', size: 21, color: AppColors.darkGreen);
     }
 
-    return Icon(_timelineIcon(kind), size: 21, color: AppColors.darkGreen);
+    return Icon(
+      _timelineIcon(kind),
+      size: 21,
+      color: AppColors.darkGreen,
+    );
   }
 
   Widget _activityCard() {
@@ -1413,7 +1411,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
           ..._timeline.take(5).map((entry) {
             return Container(
               margin: const EdgeInsets.only(bottom: 7),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 9,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.lightGreen.withValues(alpha: 0.72),
                 borderRadius: BorderRadius.circular(13),
@@ -1471,8 +1472,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => _HarvestSheet(
-        firstDate:
-            DateTime.tryParse(_plant.plantedAt ?? '') ??
+        firstDate: DateTime.tryParse(_plant.plantedAt ?? '') ??
             DateTime.now().subtract(const Duration(days: 3650)),
       ),
     );
@@ -1546,10 +1546,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             child: ElevatedButton.icon(
               onPressed: _busy ? null : _harvest,
               icon: _svg('$_icons/harvest.svg', size: 20, color: Colors.white),
-              label: const Text(
-                'Panen',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
+              label: const Text('Panen',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.mediumGreen,
                 foregroundColor: Colors.white,
@@ -1557,8 +1555,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                ),
+                    borderRadius: BorderRadius.circular(22)),
               ),
             ),
           ),
@@ -1567,11 +1564,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _busy ? null : _endTracking,
-              icon: _svg(
-                '$_icons/end_track.svg',
-                size: 20,
-                color: AppColors.red,
-              ),
+              icon: _svg('$_icons/end_track.svg',
+                  size: 20, color: AppColors.red),
               label: const Text(
                 'Akhiri Tracking',
                 style: TextStyle(fontWeight: FontWeight.w700),
@@ -1582,8 +1576,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                ),
+                    borderRadius: BorderRadius.circular(22)),
               ),
             ),
           ),
@@ -1643,7 +1636,10 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
           ),
         ],
       ),
-      bottomNavigationBar: BottomNavBar(currentIndex: 1, onTap: _onNavTap),
+      bottomNavigationBar: BottomNavBar(
+        currentIndex: 1,
+        onTap: _onNavTap,
+      ),
     );
   }
 }
@@ -1714,7 +1710,11 @@ class _HarvestSheetState extends State<_HarvestSheet> {
 
     Navigator.pop(
       context,
-      _HarvestInput(date: _date, quantityKg: kg, note: _noteController.text),
+      _HarvestInput(
+        date: _date,
+        quantityKg: kg,
+        note: _noteController.text,
+      ),
     );
   }
 
@@ -1758,9 +1758,8 @@ class _HarvestSheetState extends State<_HarvestSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _kgController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: 'Jumlah panen (kg)',
                 errorText: _error,
