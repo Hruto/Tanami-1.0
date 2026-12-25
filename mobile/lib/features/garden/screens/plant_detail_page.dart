@@ -7,6 +7,7 @@ import '../../../shared/app_navigation.dart';
 import '../../../shared/bottom_nav_bar.dart';
 import '../../disease/models/scan_result.dart';
 import '../../disease/screens/disease_camera_page.dart';
+import '../../disease/screens/disease_history_page.dart';
 import '../../disease/services/disease_api_service.dart';
 import '../models/plant_extras.dart';
 import '../models/plant_model.dart';
@@ -1117,68 +1118,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     return item.status == 'uncertain' ? AppColors.orange : AppColors.red;
   }
 
-  Widget _scanTile(ScanHistoryItem item) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.lightGreen.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: item.thumbnailUrl == null
-                ? Container(
-                    width: 46,
-                    height: 46,
-                    color: AppColors.lightGreen,
-                    child: _svg('$_icons/tree_Palm.svg',
-                        size: 24, color: AppColors.mediumGreen),
-                  )
-                : Image.network(
-                    item.thumbnailUrl!,
-                    width: 46,
-                    height: 46,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 46,
-                      height: 46,
-                      color: AppColors.lightGreen,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  FormatUtils.date(item.capturedAt),
-                  style: const TextStyle(fontSize: 10, color: AppColors.grey),
-                ),
-              ],
-            ),
-          ),
-          if (item.confidencePercent != null)
-            _statusChip('${item.confidencePercent}%', _scanColor(item)),
-        ],
-      ),
-    );
-  }
-
   Widget _healthCard() {
     final scanButton = _plant.isEnded
         ? null
@@ -1278,9 +1217,13 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                   ),
                 ),
               ),
-              if (_scans.length > 1)
                 TextButton(
-                  onPressed: () => _showAllScans(),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DiseaseHistoryPage(plantId: _plant.id),
+                    ),
+                  ),
                   child: const Text(
                     'Selengkapnya',
                     style: TextStyle(
@@ -1297,46 +1240,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             scanButton,
           ],
         ],
-      ),
-    );
-  }
-
-  void _showAllScans() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.background,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Riwayat Kesehatan Tanaman',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.darkGreen,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(sheetContext).size.height * 0.6,
-                ),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: _scans.map(_scanTile).toList(),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1863,7 +1766,7 @@ class _HarvestSheetState extends State<_HarvestSheet> {
 
   @override
   Widget build(BuildContext context) {
-    const inputStyle = TextStyle(color: AppColors.darkGreen, fontSize: 14);
+    const inputStyle = TextStyle(color: AppColors.mediumGreen, fontSize: 14);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -1877,17 +1780,7 @@ class _HarvestSheetState extends State<_HarvestSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(
-                  Icons.close,
-                  color: AppColors.mediumGreen,
-                  size: 24,
-                ),
-              ),
-            ),
+            const SizedBox(height: 16),
             const Center(
               child: Text(
                 'Catat Panen',
@@ -1917,6 +1810,7 @@ class _HarvestSheetState extends State<_HarvestSheet> {
             const SizedBox(height: 8),
             TextField(
               controller: _kgController,
+              cursorColor: AppColors.mediumGreen,
               style: inputStyle,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
@@ -1931,6 +1825,7 @@ class _HarvestSheetState extends State<_HarvestSheet> {
             const SizedBox(height: 8),
             TextField(
               controller: _noteController,
+              cursorColor: AppColors.mediumGreen,
               style: inputStyle,
               maxLines: 2,
               decoration: _sheetDecoration(
