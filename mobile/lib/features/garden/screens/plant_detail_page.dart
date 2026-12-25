@@ -1163,16 +1163,17 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 Container(
                   width: 48,
                   height: 48,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: AppColors.lightGreen,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
+                  child: _svg(
                     isHealthy
-                        ? Icons.verified_user_outlined
-                        : Icons.health_and_safety_outlined,
+                        ? '$_icons/prima.svg'
+                        : '$_icons/not_prima.svg',
+                    size: 26,
                     color: _scanColor(latestScan),
-                    size: 27,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1914,7 +1915,7 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
             width: 22,
             height: 22,
             colorFilter: const ColorFilter.mode(
-              AppColors.darkGreen,
+              AppColors.mediumGreen,
               BlendMode.srcIn,
             ),
           ),
@@ -1925,7 +1926,7 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.darkGreen,
+                color: AppColors.mediumGreen,
               ),
             ),
           ),
@@ -1935,16 +1936,18 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
     );
   }
 
+  // Pilihan terpilih berwarna hijau, daftar pilihan putih.
   // Kartu yang melebar ke bawah saat dibuka.
   Widget _reasonDropdown() {
     return Material(
-      color: AppColors.lightGreen,
+      color: Colors.white,
+      elevation: 2,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           Ink(
-            color: Colors.white.withValues(alpha: 0.45),
+            color: AppColors.fieldBackground,
             child: InkWell(
               onTap: () => setState(() => _menuOpen = !_menuOpen),
               child: _reasonRow(
@@ -1953,7 +1956,7 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
                   _menuOpen
                       ? Icons.keyboard_arrow_up_rounded
                       : Icons.keyboard_arrow_down_rounded,
-                  color: AppColors.darkGreen,
+                  color: AppColors.mediumGreen,
                 ),
               ),
             ),
@@ -1961,7 +1964,7 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
           if (_menuOpen)
             for (final entry in PlantLabels.endReasons.entries)
               if (entry.key != _reason) ...[
-                const Divider(height: 1, color: Colors.white54),
+                const Divider(height: 1, color: AppColors.fieldBackground),
                 InkWell(
                   onTap: () => setState(() {
                     _reason = entry.key;
