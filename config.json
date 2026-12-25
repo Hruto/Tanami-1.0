@@ -1,0 +1,190 @@
+{
+ "crop": "mangga",
+ "model_version": "mangga-0.2",
+ "trained_at": "2026-12-25T16:47:19+07:00",
+ "classes": [
+  "anthracnose",
+  "bacterial_canker",
+  "cutting_weevil",
+  "die_back",
+  "gall_midge",
+  "healthy",
+  "powdery_mildew",
+  "sooty_mold"
+ ],
+ "base_model": "grad_boosting",
+ "calibration": "temperature",
+ "temperature": 2.7317,
+ "thr_confident": 0.6,
+ "thr_unknown": 0.4,
+ "feature_set": "ciri_penyakit",
+ "moved_to_lainnya": [],
+ "clean_p": 0.2,
+ "clean_keep": [
+  "healthy"
+ ],
+ "n_label_dibuang": 588,
+ "hgb_params": {
+  "learning_rate": 0.12,
+  "max_iter": 300,
+  "max_leaf_nodes": 15,
+  "min_samples_leaf": 80,
+  "l2_regularization": 0.0,
+  "max_features": 0.7
+ },
+ "bobot_dataset": true,
+ "ensemble": false,
+ "augmentasi": true,
+ "n_augmentasi": 57879,
+ "dropped_labels": [
+  [
+   "ext_fn8dgf4hb5",
+   "powdery_mildew"
+  ],
+  [
+   "ext_cxt47j6y8j",
+   "sooty_mold"
+  ],
+  [
+   "mld24",
+   "sooty_mold"
+  ]
+ ],
+ "feature_names": [
+  "lab_a_std",
+  "lab_b_std",
+  "hsv_h_mean",
+  "hsv_h_std",
+  "hsv_h_p10",
+  "hsv_h_p50",
+  "hsv_h_p90",
+  "hsv_s_std",
+  "hue_bin00",
+  "hue_bin01",
+  "hue_bin02",
+  "hue_bin03",
+  "hue_bin04",
+  "hue_bin05",
+  "hue_bin06",
+  "hue_bin07",
+  "hue_bin08",
+  "hue_bin09",
+  "hue_bin10",
+  "hue_bin11",
+  "frac_green",
+  "frac_yellow",
+  "frac_brown",
+  "frac_orange_red",
+  "frac_dark",
+  "frac_whitish",
+  "les_frac",
+  "de_mean",
+  "de_p90",
+  "les_count_per_mpx",
+  "les_small_frac",
+  "les_size_mean",
+  "les_size_max",
+  "halo_b_minus_leaf",
+  "halo_L_minus_leaf",
+  "lbp_0",
+  "lbp_1",
+  "lbp_2",
+  "lbp_3",
+  "lbp_4",
+  "lbp_5",
+  "lbp_6",
+  "lbp_7",
+  "lbp_8",
+  "lbp_9",
+  "glcm_contrast_d1",
+  "glcm_contrast_d3",
+  "glcm_homogeneity_d1",
+  "glcm_homogeneity_d3",
+  "glcm_energy_d1",
+  "glcm_energy_d3",
+  "glcm_correlation_d1",
+  "glcm_correlation_d3",
+  "glcm_dissimilarity_d1",
+  "glcm_dissimilarity_d3",
+  "edge_density",
+  "solidity",
+  "convexity",
+  "hole_count",
+  "hole_frac"
+ ],
+ "feature_version": "1.0",
+ "prep_version": "1.1",
+ "sklearn_version": "1.6.1",
+ "python_version": "3.13.18",
+ "trained_on": [
+  "ext_4fpsnhtvp3",
+  "ext_cxt47j6y8j",
+  "ext_fn8dgf4hb5",
+  "mango_pabna",
+  "mangoleafbd",
+  "mld24"
+ ],
+ "n_train": {
+  "anthracnose": 3320,
+  "gall_midge": 3220,
+  "healthy": 3047,
+  "powdery_mildew": 2679,
+  "bacterial_canker": 2413,
+  "die_back": 2250,
+  "cutting_weevil": 1701,
+  "sooty_mold": 663
+ },
+ "metrics": {
+  "evaluasi": "leave-one-dataset-out",
+  "ditahan": [
+   "ext_4fpsnhtvp3",
+   "ext_cxt47j6y8j",
+   "ext_fn8dgf4hb5",
+   "mango_pabna",
+   "mangoleafbd",
+   "mld24"
+  ],
+  "lodo_macro_f1": {
+   "ext_4fpsnhtvp3": 0.503,
+   "ext_cxt47j6y8j": 0.545,
+   "ext_fn8dgf4hb5": 0.636,
+   "mango_pabna": 0.83,
+   "mangoleafbd": 0.845,
+   "mld24": 0.572
+  },
+  "lodo_macro_f1_rata2": 0.6552,
+  "ece_sebelum": 0.2034,
+  "ece_sesudah": 0.0366,
+  "status_lintas_dataset": {
+   "confident": {
+    "n": 8332,
+    "akurasi": 0.851,
+    "porsi": 0.432
+   },
+   "uncertain": {
+    "n": 6686,
+    "akurasi": 0.502,
+    "porsi": 0.347
+   },
+   "unknown": {
+    "n": 4275,
+    "akurasi": 0.399,
+    "porsi": 0.222
+   }
+  },
+  "holdout20_akurasi": 0.9247,
+  "holdout20_macro_f1": 0.931
+ },
+ "top_features": [
+  "solidity",
+  "convexity",
+  "lab_a_std",
+  "lbp_3",
+  "hue_bin02",
+  "lbp_2",
+  "lab_b_std",
+  "hue_bin01",
+  "frac_brown",
+  "lbp_6"
+ ]
+}
