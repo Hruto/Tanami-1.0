@@ -8,16 +8,16 @@ class AuthResponse {
   AuthResponse({
     required this.accessToken,
     required this.refreshToken,
-    required this.tokenType,
-    required this.expiresIn,
+    this.tokenType = 'bearer',
+    this.expiresIn = 0,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
     return AuthResponse(
-      accessToken: json['access_token'],
-      refreshToken: json['refresh_token'],
-      tokenType: json['token_type'],
-      expiresIn: json['expires_in'],
+      accessToken: json['access_token']?.toString() ?? '',
+      refreshToken: json['refresh_token']?.toString() ?? '',
+      tokenType: json['token_type']?.toString() ?? 'bearer',
+      expiresIn: (json['expires_in'] as num?)?.toInt() ?? 0,
     );
   }
 }
