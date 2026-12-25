@@ -1,7 +1,7 @@
-
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -11,12 +11,13 @@ import '../services/disease_api_service.dart';
 import 'disease_feedback_page.dart';
 
 class DiseaseResultPage extends StatefulWidget {
-  final XFile image;
+  /// Null jika halaman dibuka dari riwayat.
+  final XFile? image;
   final ScanResult result;
 
   const DiseaseResultPage({
     super.key,
-    required this.image,
+    this.image,
     required this.result,
   });
 
@@ -30,7 +31,9 @@ class _DiseaseResultPageState extends State<DiseaseResultPage> {
   bool _isConfirming = false;
   bool _confirmed = false;
 
-  XFile get image => widget.image;
+  XFile? get image => widget.image;
+
+  bool get _fromHistory => widget.image == null;
 
   ScanResult get _result => widget.result;
 
@@ -52,7 +55,8 @@ class _DiseaseResultPageState extends State<DiseaseResultPage> {
   }
 
   String get _dateText {
-    final now = DateTime.now();
+    final now =
+        DateTime.tryParse(_result.capturedAt ?? '')?.toLocal() ?? DateTime.now();
 
     const months = [
       'Januari',
@@ -199,6 +203,29 @@ class _DiseaseResultPageState extends State<DiseaseResultPage> {
     } finally {
       if (mounted) setState(() => _isConfirming = false);
     }
+  }
+
+  // Foto baru dibaca dari perangkat, foto riwayat dari server.
+  Widget _buildPhoto() {
+    Widget broken(BuildContext context, Object error, StackTrace? stack) {
+      return const Icon(Icons.broken_image, color: AppColors.grey, size: 48);
+    }
+
+    final local = image;
+
+    if (local == null) {
+      return Image.network(
+        _result.imageUrl ?? '',
+        fit: BoxFit.cover,
+        errorBuilder: broken,
+      );
+    }
+
+    if (kIsWeb) {
+      return Image.network(local.path, fit: BoxFit.cover, errorBuilder: broken);
+    }
+
+    return Image.file(File(local.path), fit: BoxFit.cover, errorBuilder: broken);
   }
 
   // Tombol konfirmasi hanya muncul bila backend mengizinkan.
@@ -390,17 +417,7 @@ class _DiseaseResultPageState extends State<DiseaseResultPage> {
                     fit: StackFit.expand,
                     alignment: Alignment.center,
                     children: [
-                      Image.file(
-                        File(image.path),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.broken_image,
-                            color: AppColors.grey,
-                            size: 48,
-                          );
-                        },
-                      ),
+                      _buildPhoto(),
                       if (_isInvalid)
                         Container(
                           width: 144,
@@ -963,14 +980,20 @@ class _DiseaseResultPageState extends State<DiseaseResultPage> {
 
                         // Tombol menjadi bagian dari konten scroll,
                         // bukan widget yang menempel di bawah layar.
-                        if (_isInvalid || _isUnknown) ...[
+                        if (!_fromHistory && (_isInvalid || _isUnknown)) ...[
                           _buildBottomButton(
                             text: 'Foto Ulang',
                             onPressed: () => Navigator.pop(context, false),
                           ),
                           const SizedBox(height: 10),
                         ],
-                        if (!_isInvalid)
+                        if (_fromHistory)
+                          _buildBottomButton(
+                            text: 'Kembali ke Riwayat',
+                            primary: true,
+                            onPressed: () => Navigator.pop(context),
+                          )
+                        else if (!_isInvalid)
                           _buildBottomButton(
                             text: 'Kembali ke Tanaman',
                             primary: true,
