@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -176,6 +175,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 130),
           backgroundColor: Colors.transparent,
           elevation: 0,
           duration: const Duration(seconds: 3),
