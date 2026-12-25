@@ -256,14 +256,14 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
 
   Widget _detailInfoRow(String label, String value) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: AppColors.grey),
-          ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.grey),
         ),
-        Flexible(
+        const SizedBox(width: 12),
+        Expanded(
           child: Text(
             value,
             textAlign: TextAlign.right,
@@ -508,11 +508,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                         ),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
+                    const SizedBox(width: 10),
                     _svg('$_icons/placement.svg',
                         size: 14, color: AppColors.mediumGreen),
                     const SizedBox(width: 5),
@@ -715,7 +711,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                   _plant.lastWateredAt == null
                       ? '-'
                       : FormatUtils.date(_plant.lastWateredAt),
-                  '$_icons/watering_can.svg',
+                  '$_images/watering.svg',
                 ),
               ),
               const SizedBox(width: 10),
@@ -725,7 +721,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                   _plant.nextWateringOn == null
                       ? '-'
                       : FormatUtils.date(_plant.nextWateringOn),
-                  '$_icons/watering_can.svg',
+                  '$_icons/calendar.svg',
                 ),
               ),
             ],
@@ -734,7 +730,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             const SizedBox(height: 10),
             _primaryButton(
               label: 'Sudah Disiram',
-              iconAsset: '$_icons/watering_can.svg',
+              iconAsset: '$_images/watering_can.svg',
               onPressed: _busy ? null : _logWatering,
             ),
             const SizedBox(height: 8),
@@ -981,7 +977,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
     return Container(
       color: AppColors.lightGreen,
       alignment: Alignment.center,
-      child: _svg('$_icons/camera.svg',
+      child: _svg('$_images/camera.svg',
           size: 28, color: AppColors.mediumGreen),
     );
   }
@@ -991,7 +987,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         ? null
         : _primaryButton(
             label: 'Unggah Foto',
-            iconAsset: '$_icons/camera.svg',
+            iconAsset: '$_images/camera.svg',
             foreground: AppColors.lightGreen,
             onPressed: _busy ? null : _addJournalPhoto,
           );
@@ -1022,7 +1018,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
               if (upload != null)
                 TextButton.icon(
                   onPressed: _busy ? null : _addJournalPhoto,
-                  icon: _svg('$_icons/camera.svg',
+                  icon: _svg('$_images/camera.svg',
                       size: 18, color: AppColors.lightGreen),
                   label: const Text(
                     'Unggah Foto',
@@ -1188,7 +1184,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         ? null
         : _primaryButton(
             label: 'Pindai Penyakit',
-            iconAsset: '$_icons/scan.svg',
+            iconAsset: '$_images/scan.svg',
             onPressed: _busy ? null : _startDiseaseScan,
           );
 
@@ -1349,8 +1345,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
 
   IconData _timelineIcon(String kind) {
     switch (kind) {
-      case 'scan':
-        return Icons.document_scanner_outlined;
       case 'harvest':
         return Icons.agriculture_outlined;
       case 'episode_opened':
@@ -1364,7 +1358,8 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   }
 
   /// Penyiraman (`care`/`watering`, atau pengingat siram) memakai
-  /// watering_can.svg, dan foto memakai camera.svg.
+  /// watering_can.svg,
+  /// foto memakai camera.svg, dan scan memakai scan.svg.
   Widget _timelineLeading(TimelineEntry entry) {
     final kind = entry.kind;
     final text = '${entry.title} ${entry.subtitle ?? ''}'.toLowerCase();
@@ -1375,13 +1370,17 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         text.contains('watering');
     final isPhoto = kind == 'photo' || text.contains('foto');
 
+    if (kind == 'scan') {
+      return _svg('$_images/scan.svg', size: 21, color: AppColors.darkGreen);
+    }
+
     if (isWatering) {
-      return _svg('$_icons/watering_can.svg',
+      return _svg('$_images/watering_can.svg',
           size: 21, color: AppColors.darkGreen);
     }
 
     if (isPhoto) {
-      return _svg('$_icons/camera.svg', size: 21, color: AppColors.darkGreen);
+      return _svg('$_images/camera.svg', size: 21, color: AppColors.darkGreen);
     }
 
     return Icon(
@@ -1545,7 +1544,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _busy ? null : _harvest,
-              icon: _svg('$_icons/harvest.svg', size: 20, color: Colors.white),
+              icon: _svg('$_images/harvest.svg', size: 20, color: Colors.white),
               label: const Text('Panen',
                   style: TextStyle(fontWeight: FontWeight.w700)),
               style: ElevatedButton.styleFrom(
@@ -1564,7 +1563,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _busy ? null : _endTracking,
-              icon: _svg('$_icons/end_track.svg',
+              icon: _svg('$_images/end_track.svg',
                   size: 20, color: AppColors.red),
               label: const Text(
                 'Akhiri Tracking',
@@ -1644,6 +1643,155 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   }
 }
 
+/// Gaya kalender sama dengan form tambah tanaman.
+ThemeData _datePickerTheme(BuildContext context) {
+  return Theme.of(context).copyWith(
+    colorScheme: const ColorScheme.light(
+      primary: AppColors.mediumGreen,
+      onPrimary: Colors.white,
+      surface: AppColors.background,
+      onSurface: AppColors.mediumGreen,
+    ),
+    textTheme: const TextTheme(
+      headlineLarge: TextStyle(fontFamily: 'Alexandria'),
+      headlineMedium: TextStyle(fontFamily: 'Alexandria'),
+      titleLarge: TextStyle(
+        fontFamily: 'Alexandria',
+        fontWeight: FontWeight.w600,
+        color: AppColors.mediumGreen,
+      ),
+      bodyLarge: TextStyle(
+        fontFamily: 'Alexandria',
+        color: AppColors.mediumGreen,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: 'Alexandria',
+        color: AppColors.mediumGreen,
+      ),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColors.background,
+      headerBackgroundColor: AppColors.mediumGreen,
+      headerForegroundColor: Colors.white,
+      headerHeadlineStyle: const TextStyle(
+        fontFamily: 'Alexandria',
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        color: Colors.white,
+      ),
+      headerHelpStyle: const TextStyle(
+        fontFamily: 'Alexandria',
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        color: Colors.white,
+      ),
+      weekdayStyle: const TextStyle(
+        fontFamily: 'Alexandria',
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: AppColors.mediumGreen,
+      ),
+      dayStyle: const TextStyle(
+        fontFamily: 'Alexandria',
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+      ),
+      yearStyle: const TextStyle(
+        fontFamily: 'Alexandria',
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+      // Tanggal terpilih menggunakan lingkaran hijau penuh.
+      // State selected diprioritaskan, termasuk saat tanggal terpilih adalah hari ini.
+      todayForegroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) return Colors.white;
+        return AppColors.mediumGreen;
+      }),
+      todayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) {
+          return AppColors.mediumGreen;
+        }
+        return AppColors.successBackground;
+      }),
+      dayForegroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) return Colors.white;
+        return AppColors.mediumGreen;
+      }),
+      dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(WidgetState.selected)) {
+          return AppColors.mediumGreen;
+        }
+        return Colors.transparent;
+      }),
+      todayBorder: const BorderSide(color: AppColors.mediumGreen, width: 1),
+      confirmButtonStyle: TextButton.styleFrom(
+        foregroundColor: AppColors.mediumGreen,
+        textStyle: const TextStyle(
+          fontFamily: 'Alexandria',
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      cancelButtonStyle: TextButton.styleFrom(
+        foregroundColor: AppColors.grey,
+        textStyle: const TextStyle(
+          fontFamily: 'Alexandria',
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ),
+  );
+}
+
+// Gaya isian untuk lembar panen dan akhiri tracking.
+const TextStyle _sheetLabelStyle = TextStyle(
+  fontSize: 15,
+  fontWeight: FontWeight.w700,
+  color: AppColors.darkGreen,
+);
+
+Widget _sheetIcon(String path) {
+  return Padding(
+    padding: const EdgeInsets.all(13),
+    child: SvgPicture.asset(
+      path,
+      width: 22,
+      height: 22,
+      colorFilter: const ColorFilter.mode(
+        AppColors.mediumGreen,
+        BlendMode.srcIn,
+      ),
+    ),
+  );
+}
+
+InputDecoration _sheetDecoration({
+  required String iconPath,
+  String? hint,
+  String? error,
+}) {
+  OutlineInputBorder border([BorderSide side = BorderSide.none]) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: side,
+    );
+  }
+
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: AppColors.mediumGreen, fontSize: 14),
+    errorText: error,
+    prefixIcon: _sheetIcon(iconPath),
+    filled: true,
+    fillColor: AppColors.fieldBackground,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+    border: border(),
+    enabledBorder: border(),
+    focusedBorder: border(
+      const BorderSide(color: AppColors.mediumGreen),
+    ),
+  );
+}
+
 class _HarvestInput {
   final DateTime date;
   final double? quantityKg;
@@ -1682,12 +1830,7 @@ class _HarvestSheetState extends State<_HarvestSheet> {
       firstDate: widget.firstDate,
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: AppColors.mediumGreen,
-            onPrimary: Colors.white,
-          ),
-        ),
+        data: _datePickerTheme(context),
         child: child!,
       ),
     );
@@ -1720,69 +1863,85 @@ class _HarvestSheetState extends State<_HarvestSheet> {
 
   @override
   Widget build(BuildContext context) {
+    const inputStyle = TextStyle(color: AppColors.darkGreen, fontSize: 14);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
+        12,
         20,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 20,
+        MediaQuery.of(context).viewInsets.bottom + 28,
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Catat Panen',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.darkGreen,
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(
+                  Icons.close,
+                  color: AppColors.mediumGreen,
+                  size: 24,
+                ),
+              ),
+            ),
+            const Center(
+              child: Text(
+                'Catat Panen',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+            const Text('Tanggal Panen', style: _sheetLabelStyle),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: _pickDate,
+              borderRadius: BorderRadius.circular(18),
+              child: InputDecorator(
+                decoration: _sheetDecoration(iconPath: 'assets/icons/calendar.svg'),
+                child: Text(
+                  FormatUtils.date(FormatUtils.apiDate(_date)),
+                  style: inputStyle,
+                ),
               ),
             ),
             const SizedBox(height: 14),
-            InkWell(
-              onTap: _pickDate,
-              borderRadius: BorderRadius.circular(14),
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: 'Tanggal panen',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  suffixIcon: const Icon(Icons.calendar_today_outlined),
-                ),
-                child: Text(FormatUtils.date(FormatUtils.apiDate(_date))),
-              ),
-            ),
-            const SizedBox(height: 12),
+            const Text('Jumlah Panen (kg)', style: _sheetLabelStyle),
+            const SizedBox(height: 8),
             TextField(
               controller: _kgController,
+              style: inputStyle,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'Jumlah panen (kg)',
-                errorText: _error,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+              decoration: _sheetDecoration(
+                iconPath: 'assets/images/harvest.svg',
+                hint: 'Contoh: 2,5',
+                error: _error,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
+            const Text('Catatan (opsional)', style: _sheetLabelStyle),
+            const SizedBox(height: 8),
             TextField(
               controller: _noteController,
+              style: inputStyle,
               maxLines: 2,
-              decoration: InputDecoration(
-                labelText: 'Catatan (opsional)',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
+              decoration: _sheetDecoration(
+                iconPath: 'assets/icons/pencil.svg',
+                hint: 'Tulis catatan panen',
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 60,
               child: ElevatedButton(
                 onPressed: _submit,
                 style: ElevatedButton.styleFrom(
@@ -1790,12 +1949,12 @@ class _HarvestSheetState extends State<_HarvestSheet> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
                 child: const Text(
-                  'Simpan Panen',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  'Simpan',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -1824,6 +1983,7 @@ class _EndTrackingSheet extends StatefulWidget {
 class _EndTrackingSheetState extends State<_EndTrackingSheet> {
   final TextEditingController _textController = TextEditingController();
   String _reason = 'disease';
+  bool _menuOpen = false;
   String? _error;
 
   @override
@@ -1849,64 +2009,136 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
     Navigator.pop(context, _EndInput(reason: _reason, text: text));
   }
 
+  Widget _reasonRow(String label, {Widget? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          SvgPicture.asset(
+            'assets/images/end_track.svg',
+            width: 22,
+            height: 22,
+            colorFilter: const ColorFilter.mode(
+              AppColors.darkGreen,
+              BlendMode.srcIn,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+
+  // Kartu yang melebar ke bawah saat dibuka.
+  Widget _reasonDropdown() {
+    return Material(
+      color: AppColors.lightGreen,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Ink(
+            color: Colors.white.withValues(alpha: 0.45),
+            child: InkWell(
+              onTap: () => setState(() => _menuOpen = !_menuOpen),
+              child: _reasonRow(
+                PlantLabels.endReasons[_reason] ?? _reason,
+                trailing: Icon(
+                  _menuOpen
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ),
+          ),
+          if (_menuOpen)
+            for (final entry in PlantLabels.endReasons.entries)
+              if (entry.key != _reason) ...[
+                const Divider(height: 1, color: Colors.white54),
+                InkWell(
+                  onTap: () => setState(() {
+                    _reason = entry.key;
+                    _menuOpen = false;
+                    _error = null;
+                  }),
+                  child: _reasonRow(entry.value),
+                ),
+              ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    const inputStyle = TextStyle(color: AppColors.mediumGreen, fontSize: 14);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
+        28,
         20,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 20,
+        MediaQuery.of(context).viewInsets.bottom + 28,
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Akhiri Tracking',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.darkGreen,
+            const Center(
+              child: Text(
+                'Akhiri Tracking',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.darkGreen,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Tanaman akan dipindah ke riwayat dan tidak bisa dilacak lagi.',
-              style: TextStyle(fontSize: 12, color: AppColors.grey),
             ),
             const SizedBox(height: 8),
-            for (final entry in PlantLabels.endReasons.entries)
-              RadioListTile<String>(
-                value: entry.key,
-                groupValue: _reason,
-                activeColor: AppColors.mediumGreen,
-                contentPadding: EdgeInsets.zero,
-                title: Text(entry.value, style: const TextStyle(fontSize: 14)),
-                onChanged: (value) => setState(() {
-                  _reason = value ?? _reason;
-                  _error = null;
-                }),
+            const Center(
+              child: Text(
+                'Tanaman akan dipindah ke riwayat dan tidak bisa dilacak lagi.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.grey),
               ),
+            ),
+            const SizedBox(height: 24),
+            const Text('Alasan', style: _sheetLabelStyle),
+            const SizedBox(height: 8),
+            _reasonDropdown(),
             if (_needsText) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 14),
+              Text(_textLabel, style: _sheetLabelStyle),
+              const SizedBox(height: 8),
               TextField(
                 controller: _textController,
+                cursorColor: AppColors.mediumGreen,
+                style: inputStyle,
                 maxLines: 2,
-                decoration: InputDecoration(
-                  labelText: _textLabel,
-                  errorText: _error,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+                decoration: _sheetDecoration(
+                  iconPath: 'assets/icons/pencil.svg',
+                  hint: 'Tulis keterangan',
+                  error: _error,
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 60,
               child: ElevatedButton(
                 onPressed: _submit,
                 style: ElevatedButton.styleFrom(
@@ -1914,12 +2146,12 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
                 child: const Text(
                   'Akhiri Tracking',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
