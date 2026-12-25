@@ -1,4 +1,3 @@
-
 import '../../../core/api/api_config.dart';
 
 class DiseaseGuess {
@@ -27,6 +26,7 @@ class DiseaseGuess {
 class ScanResult {
   final String? id;
   final String? plantId;
+  final String? capturedAt;
   final String status;
   final String modelVersion;
   final String? commodityCode;
@@ -57,6 +57,7 @@ class ScanResult {
     required this.modelVersion,
     this.id,
     this.plantId,
+    this.capturedAt,
     this.commodityCode,
     this.imageUrl,
     this.top,
@@ -116,6 +117,7 @@ class ScanResult {
     return ScanResult(
       id: json['id']?.toString(),
       plantId: json['plant_id']?.toString(),
+      capturedAt: json['captured_at']?.toString(),
       status: json['status']?.toString() ?? 'unknown',
       modelVersion: json['model_version']?.toString() ?? '',
       commodityCode:
@@ -240,6 +242,7 @@ class ScanHistoryItem {
   final int? confidencePercent;
   final bool? isHealthy;
   final String? thumbnailUrl;
+  final String? preventionSummary;
 
   const ScanHistoryItem({
     required this.id,
@@ -250,6 +253,7 @@ class ScanHistoryItem {
     this.confidencePercent,
     this.isHealthy,
     this.thumbnailUrl,
+    this.preventionSummary,
   });
 
   factory ScanHistoryItem.fromJson(Map<String, dynamic> json) {
@@ -262,6 +266,7 @@ class ScanHistoryItem {
       confidencePercent:
           (json['confidence_percent'] as num?)?.toInt(),
       isHealthy: json['is_healthy'] as bool?,
+      preventionSummary: json['prevention_summary']?.toString(),
       thumbnailUrl: ScanResult._resolveMediaUrl(
         json['thumbnail_url']?.toString(),
       ),
