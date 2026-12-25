@@ -1,0 +1,190 @@
+erDiagram
+  %% Tanami - ERD fitur Tracking (selaras design.md v2.5, migrasi 0010: tanpa placement)
+  users ||--o{ farms : memiliki
+  users ||--o{ reminders : menerima
+  users ||--o{ harvest_records : "recorded_by"
+  users ||--o{ irrigation_changes : "changed_by"
+  farms ||--o{ plants : berisi
+  farms }o--o{ weather_daily : "adm4_code"
+  weather_snapshots }o--|| weather_daily : "diringkas (R17)"
+  crop_profiles ||--o{ plants : "commodity + planting_material"
+  variety_aliases }o--o{ plants : "variety -> commodity (R2)"
+  plants ||--o{ harvest_records : dipanen
+  plants ||--o{ care_logs : dirawat
+  plants ||--o{ irrigation_changes : "jadwal berubah"
+  plants ||--o{ plant_photos : difoto
+  plants ||--o{ scans : discan
+  plants ||--o{ disease_episodes : mengalami
+  diseases ||--o{ disease_episodes : "harvest_delay_days"
+  diseases ||--o{ scans : dirujuk
+  disease_episodes ||--o{ scans : "dibuktikan oleh"
+  plants ||--o{ harvest_estimates : "riwayat perkiraan"
+  plants ||--o{ reminders : terkait
+  ml_models ||--o{ harvest_estimates : "window_method = survival"
+
+  users {
+    uuid id PK
+    text email
+    text username
+    text full_name
+    jsonb notification_settings
+    jsonb plant_code_seq
+  }
+  farms {
+    uuid id PK
+    uuid user_id FK
+    text name
+    text adm4_code
+    real lat
+    real lon
+    real area_m2
+    timestamptz archived_at
+  }
+  crop_profiles {
+    text commodity_code PK
+    text planting_material PK
+    int first_harvest_min_days
+    int first_harvest_max_days
+    int harvest_cycle_min_days
+    int harvest_cycle_max_days
+    int productive_years
+    real tbase_c
+    real tupper_c
+    real tmax_ref_c
+    real tmin_ref_c
+    real thermal_sensitivity
+    text source
+  }
+  variety_aliases {
+    text alias PK
+    text commodity_code
+    text variety_name
+  }
+  plants {
+    uuid id PK
+    uuid farm_id FK
+    text code
+    text commodity_code
+    text label
+    text variety
+    text planting_material
+    date nursery_started_at
+    date planted_at
+    int quantity
+    text irrigation_schedule
+    date productive_until
+    text health_status
+    timestamptz ended_at
+    text end_reason
+    text end_disease_codes
+    text outcome
+  }
+  harvest_records {
+    uuid id PK
+    uuid plant_id FK
+    uuid recorded_by FK
+    int sequence
+    date harvested_at
+    real quantity_kg
+    text quality
+    real success_pct
+  }
+  care_logs {
+    uuid id PK
+    uuid plant_id FK
+    text action
+    timestamptz performed_at
+  }
+  irrigation_changes {
+    uuid id PK
+    uuid plant_id FK
+    uuid changed_by FK
+    timestamptz changed_at
+    text from_schedule
+    text to_schedule
+    text reason
+  }
+  plant_photos {
+    uuid id PK
+    uuid plant_id FK
+    text image_key
+    timestamptz taken_at
+  }
+  diseases {
+    text code PK
+    text commodity_code
+    text name_id
+    text cause_category
+    int harvest_delay_days
+  }
+  scans {
+    uuid id PK
+    uuid plant_id FK
+    text status
+    text disease_code FK
+    real confidence
+    uuid disease_episode_id FK
+  }
+  disease_episodes {
+    uuid id PK
+    uuid plant_id FK
+    text disease_code FK
+    text status
+    date opened_at
+    int delay_days
+    date resolved_at
+    text close_reason
+  }
+  weather_snapshots {
+    text adm4_code PK
+    timestamptz utc_datetime PK
+    date local_date
+    timestamptz analysis_date
+    real t
+    real hu
+    real tp
+  }
+  weather_daily {
+    text adm4_code PK
+    date local_date PK
+    real tmax_c
+    real tmin_c
+    real rain_mm
+    int slot_count
+    bool is_valid
+  }
+  harvest_estimates {
+    int id PK
+    uuid plant_id FK
+    date cycle_start
+    date base_start
+    date base_end
+    text window_method
+    int weather_shift_start
+    int weather_shift_end
+    int delay_days
+    date start_date
+    date end_date
+    bool is_baseline
+  }
+  reminders {
+    uuid id PK
+    uuid user_id FK
+    uuid plant_id FK
+    text reminder_type
+    text priority
+    text status
+    text dedupe_key
+  }
+  ml_models {
+    int id PK
+    text kind
+    text version
+    text status
+    text path
+    int n_events
+  }
+  tracking_settings {
+    text key PK
+    real value
+  }
