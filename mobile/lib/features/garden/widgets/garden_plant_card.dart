@@ -6,7 +6,7 @@ import '../../../core/constant/app_colors.dart';
 /// Kartu tanaman khusus halaman Garden.
 class GardenPlantCard extends StatelessWidget {
   final String name;
-  final String placement;
+  final String location;
   final String harvest;
   final bool? healthy;
   final String iconAsset;
@@ -16,7 +16,7 @@ class GardenPlantCard extends StatelessWidget {
   const GardenPlantCard({
     super.key,
     required this.name,
-    required this.placement,
+    required this.location,
     required this.harvest,
     required this.healthy,
     required this.iconAsset,
@@ -149,11 +149,11 @@ class GardenPlantCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
 
-                    // Penempatan tanaman (dalam / luar ruangan)
+                    // Lokasi kebun
                     Row(
                       children: [
                         SvgPicture.asset(
-                          'assets/icons/placement.svg',
+                          'assets/icons/location.svg',
                           width: 13,
                           height: 13,
                           colorFilter: const ColorFilter.mode(
@@ -163,7 +163,7 @@ class GardenPlantCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            placement,
+                            location,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

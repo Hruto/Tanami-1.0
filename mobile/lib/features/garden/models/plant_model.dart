@@ -8,7 +8,6 @@ class PlantModel {
   final String label;
   final String commodityLabel;
   final String? commodityCode;
-  final String? placement;
   final String? variety;
   final String? plantingMaterial;
   final int quantity;
@@ -54,7 +53,6 @@ class PlantModel {
     required this.commodityLabel,
     this.code = '',
     this.commodityCode,
-    this.placement,
     this.variety,
     this.plantingMaterial,
     this.quantity = 1,
@@ -97,7 +95,6 @@ class PlantModel {
       label: json['label']?.toString() ?? '',
       commodityLabel: json['commodity_label']?.toString() ?? '',
       commodityCode: json['commodity_code']?.toString(),
-      placement: json['placement']?.toString(),
       variety: json['variety']?.toString(),
       plantingMaterial: json['planting_material']?.toString(),
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
@@ -154,7 +151,7 @@ class PlantModel {
 
   bool get isEnded => status == 'ended';
 
-  /// Lokasi kebun: nama kebun, lalu kelurahan bila ada (dipakai Beranda).
+  /// Lokasi kebun: nama kebun, lalu kelurahan bila ada.
   String get locationText {
     final parts = <String>[
       if (farmName != null && farmName!.isNotEmpty) farmName!,
@@ -162,18 +159,6 @@ class PlantModel {
     ];
 
     return parts.isEmpty ? 'Lokasi belum tersedia' : parts.join(', ');
-  }
-
-  /// Penempatan tanaman: `indoor` atau `outdoor`.
-  String get placementText {
-    switch (placement) {
-      case 'indoor':
-        return 'Dalam ruangan';
-      case 'outdoor':
-        return 'Luar ruangan';
-      default:
-        return 'Penempatan belum diatur';
-    }
   }
 
   /// `true` sehat, `false` sakit, `null` bila belum diketahui, berisiko,

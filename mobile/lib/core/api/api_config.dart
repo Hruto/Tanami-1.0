@@ -8,12 +8,12 @@
 ///
 /// Contoh untuk emulator Android tanpa `adb reverse`:
 /// ```bash
-/// flutter run --dart-define=API_BASE_URL=[http://10.0.2.2:8000/api/v1](http://10.0.2.2:8000/api/v1)
+/// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 /// ```
 ///
 /// Contoh untuk HP lewat Wi-Fi (ganti dengan IP laptop):
 /// ```bash
-/// flutter run --dart-define=API_BASE_URL=[http://192.168.1.10:8000/api/v1](http://192.168.1.10:8000/api/v1)
+/// flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1
 /// ```
 class ApiConfig {
   ApiConfig._();

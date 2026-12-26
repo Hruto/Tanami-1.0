@@ -123,7 +123,7 @@ class ScanResult {
       commodityCode:
           (json['commodity_code'] ?? result['commodity_code'])
               ?.toString(),
-      imageUrl: _resolveMediaUrl(json['image_url']?.toString()),
+      imageUrl: ApiConfig.resolveMediaUrl(json['image_url']?.toString()),
       top: top,
       alternatives: alternatives,
       isHealthy: result['is_healthy'] as bool?,
@@ -149,30 +149,6 @@ class ScanResult {
       existingEpisodeId:
           confirmation['existing_episode_id']?.toString(),
     );
-  }
-
-  static String? _resolveMediaUrl(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return null;
-    }
-
-    final uri = Uri.tryParse(value);
-
-    if (uri != null && uri.hasScheme) {
-      return value;
-    }
-
-    final baseUri = Uri.parse(ApiConfig.baseUrl);
-
-    if (value.startsWith('/')) {
-      return baseUri.replace(
-        path: value,
-        query: null,
-        fragment: null,
-      ).toString();
-    }
-
-    return baseUri.resolve(value).toString();
   }
 
   String get title => top?.label ?? diseaseName ?? '';
@@ -267,7 +243,7 @@ class ScanHistoryItem {
           (json['confidence_percent'] as num?)?.toInt(),
       isHealthy: json['is_healthy'] as bool?,
       preventionSummary: json['prevention_summary']?.toString(),
-      thumbnailUrl: ScanResult._resolveMediaUrl(
+      thumbnailUrl: ApiConfig.resolveMediaUrl(
         json['thumbnail_url']?.toString(),
       ),
     );

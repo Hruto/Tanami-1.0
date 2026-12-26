@@ -13,6 +13,7 @@ import '../models/plant_extras.dart';
 import '../models/plant_model.dart';
 import 'camera_capture_page.dart';
 import '../services/plant_service.dart';
+import '../widgets/harvest_quality_dropdown.dart';
 
 class PlantDetailPage extends StatefulWidget {
   final PlantModel plant;
@@ -510,14 +511,18 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    _svg('$_icons/placement.svg',
+                    _svg('$_icons/location.svg',
                         size: 14, color: AppColors.mediumGreen),
                     const SizedBox(width: 5),
-                    Text(
-                      _plant.placementText,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.grey,
+                    Flexible(
+                      child: Text(
+                        _plant.locationText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.grey,
+                        ),
                       ),
                     ),
                   ],
@@ -1388,6 +1393,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
       result = await _plantService.recordHarvest(
         _plant.id,
         harvestedAt: input.date,
+        quality: input.quality,
         quantityKg: input.quantityKg,
         note: input.note,
       );
@@ -1401,8 +1407,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
         : [
             'Panen ke-${saved.sequence}',
             if (saved.qualityLabel != null) saved.qualityLabel!,
-            if (saved.successPct != null)
-              '${saved.successPct!.toStringAsFixed(0)}% dari target',
           ].join(' - ');
 
     _message(detail.isEmpty ? 'Panen dicatat.' : 'Panen dicatat. $detail');
@@ -1698,13 +1702,19 @@ InputDecoration _sheetDecoration({
 
 class _HarvestInput {
   final DateTime date;
+  final String quality;
   final double? quantityKg;
   final String? note;
 
-  const _HarvestInput({required this.date, this.quantityKg, this.note});
+  const _HarvestInput({
+    required this.date,
+    required this.quality,
+    this.quantityKg,
+    this.note,
+  });
 }
 
-/// Lembar isian panen: tanggal, jumlah (kg), dan catatan.
+/// Lembar isian panen: tanggal, kualitas, jumlah (kg), dan catatan.
 class _HarvestSheet extends StatefulWidget {
   final DateTime firstDate;
 
@@ -1718,6 +1728,8 @@ class _HarvestSheetState extends State<_HarvestSheet> {
   final TextEditingController _kgController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
   DateTime _date = DateTime.now();
+  String? _quality;
+  String? _qualityError;
   String? _error;
 
   @override
@@ -1743,6 +1755,13 @@ class _HarvestSheetState extends State<_HarvestSheet> {
   }
 
   void _submit() {
+    final quality = _quality;
+
+    if (quality == null) {
+      setState(() => _qualityError = 'Pilih kualitas panen dulu.');
+      return;
+    }
+
     final raw = _kgController.text.trim().replaceAll(',', '.');
     double? kg;
 
@@ -1759,6 +1778,7 @@ class _HarvestSheetState extends State<_HarvestSheet> {
       context,
       _HarvestInput(
         date: _date,
+        quality: quality,
         quantityKg: kg,
         note: _noteController.text,
       ),
@@ -1807,7 +1827,18 @@ class _HarvestSheetState extends State<_HarvestSheet> {
               ),
             ),
             const SizedBox(height: 14),
-            const Text('Jumlah Panen (kg)', style: _sheetLabelStyle),
+            const Text('Kualitas Panen', style: _sheetLabelStyle),
+            const SizedBox(height: 8),
+            HarvestQualityDropdown(
+              value: _quality,
+              error: _qualityError,
+              onChanged: (value) => setState(() {
+                _quality = value;
+                _qualityError = null;
+              }),
+            ),
+            const SizedBox(height: 14),
+            const Text('Jumlah Panen (kg, opsional)', style: _sheetLabelStyle),
             const SizedBox(height: 8),
             TextField(
               controller: _kgController,

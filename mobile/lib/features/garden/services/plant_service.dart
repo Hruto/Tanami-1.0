@@ -138,11 +138,12 @@ class PlantService {
     return _list(response['data'], TimelineEntry.fromJson);
   }
 
-  /// Mencatat panen. Kualitas dan persen keberhasilan dihitung backend dari
-  /// `quantity_kg`, jadi klien tidak mengirim `quality`.
+  /// Mencatat panen. `quality` dipilih pengguna (lihat
+  /// [PlantLabels.harvestQualities]) dan wajib diisi.
   Future<HarvestResult> recordHarvest(
     String plantId, {
     required DateTime harvestedAt,
+    required String quality,
     double? quantityKg,
     String? note,
   }) async {
@@ -150,6 +151,7 @@ class PlantService {
       '${ApiConfig.plant(plantId)}/harvests',
       {
         'harvested_at': FormatUtils.apiDate(harvestedAt),
+        'quality': quality,
         if (quantityKg != null) 'quantity_kg': quantityKg,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
       },

@@ -1,16 +1,20 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constant/app_colors.dart';
 import '../../../shared/bottom_nav_bar.dart';
+import '../../home/models/user_model.dart';
+import '../../home/services/user_service.dart';
+import '../widgets/profile_avatar.dart';
 
 class EditProfilePage extends StatefulWidget {
-  final String initialName;
+  final UserModel user;
 
   const EditProfilePage({
     super.key,
-    required this.initialName,
+    required this.user,
   });
 
   @override
@@ -18,15 +22,80 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
+  final UserService _userService = UserService();
+
   late TextEditingController nameController;
+  late UserModel _user;
+  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
 
+    _user = widget.user;
     nameController = TextEditingController(
-      text: widget.initialName,
+      text: _user.fullName,
     );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _changePhoto() async {
+    if (_busy) return;
+
+    final photo = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 85,
+    );
+
+    if (photo == null || !mounted) return;
+
+    setState(() => _busy = true);
+
+    try {
+      final user = await _userService.uploadAvatar(
+        bytes: await photo.readAsBytes(),
+        fileName: photo.name,
+      );
+
+      if (!mounted) return;
+
+      setState(() => _user = user);
+      _showMessage('Foto profil diperbarui.');
+    } catch (e) {
+      if (mounted) _showMessage(e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+
+    final name = nameController.text.trim();
+
+    if (name.isEmpty) {
+      _showMessage('Nama pengguna tidak boleh kosong.');
+      return;
+    }
+
+    setState(() => _busy = true);
+
+    try {
+      final user = await _userService.updateFullName(name);
+
+      if (mounted) Navigator.pop(context, user);
+    } catch (e) {
+      if (mounted) _showMessage(e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -60,41 +129,14 @@ Widget _svgIcon(
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Container(
-          width: 135,
-          height: 135,
-          padding: const EdgeInsets.all(5),
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.mediumGreen,
-          ),
-          child: ClipOval(
-            child: Container(
-              color: AppColors.lightGreen,
-              padding: const EdgeInsets.all(22),
-              child: _svgIcon(
-                'person_filled',
-                size: 80,
-                color: AppColors.mediumGreen,
-              ),
-            ),
-          ),
-        ),
+        ProfileAvatar(url: _user.avatarUrl),
 
         // EDIT PHOTO BUTTON
         Positioned(
           right: -12,
           bottom: 0,
           child: GestureDetector(
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Fitur ubah foto profil akan diintegrasikan.',
-                  ),
-                ),
-              );
-            },
+            onTap: _changePhoto,
             child: Container(
               width: 45,
               height: 45,
@@ -195,22 +237,7 @@ Widget _svgIcon(
       width: double.infinity,
       height: 60,
       child: ElevatedButton(
-        onPressed: () {
-          final name = nameController.text.trim();
-
-          if (name.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Nama pengguna tidak boleh kosong.',
-                ),
-              ),
-            );
-            return;
-          }
-
-          Navigator.pop(context, name);
-        },
+        onPressed: _busy ? null : _save,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.mediumGreen,
           elevation: 0,
@@ -236,9 +263,8 @@ Widget _svgIcon(
       width: double.infinity,
       height: 60,
       child: ElevatedButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
+        // Foto tersimpan begitu dipilih; hanya nama yang dibatalkan.
+        onPressed: () => Navigator.pop(context, _user),
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFE5D9D9),
           elevation: 0,
@@ -289,7 +315,7 @@ Widget _svgIcon(
                     left: 22,
                     top: 22,
                     child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
+                      onTap: () => Navigator.pop(context, _user),
                       child: const Icon(
                         Icons.arrow_back_ios_new,
                         color: Colors.white,

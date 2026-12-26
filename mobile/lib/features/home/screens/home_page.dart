@@ -78,6 +78,9 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _selectedIndex = newIndex;
     });
+
+    // Nama bisa baru saja diubah di tab Profil.
+    if (newIndex == 0) _loadUserProfile();
   }
 
   @override
@@ -218,18 +221,6 @@ class _HomePageState extends State<HomePage> {
     return 'Estimasi panen $difference hari lagi';
   }
 
-  // Mengubah placement menjadi label
-  String _getPlantLocation(String? placement) {
-    switch (placement) {
-      case 'indoor':
-        return 'Dalam Ruangan';
-      case 'outdoor':
-        return 'Luar Ruangan';
-      default:
-        return 'Lokasi tidak tersedia';
-    }
-  }
-
   // Menampilkan daftar tanaman
   Widget _buildHarvestPlants() {
     if (_selectedFarmId == null || _plantsFuture == null) {
@@ -305,11 +296,11 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.only(bottom: 12),
               child: HarvestPlantCard(
                 name: plant.displayName,
-                location: _getPlantLocation(plant.placement),
+                location: plant.locationText,
                 harvest: _getHarvestEstimate(plant),
                 maturity: null,
                 healthy: plant.isHealthy,
-                iconAsset: 'assets/icons/Tree_Palm.svg',
+                iconAsset: 'assets/icons/tree_Palm.svg',
                 imageUrl: plant.coverPhotoUrl,
               ),
             );

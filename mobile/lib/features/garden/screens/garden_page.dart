@@ -233,10 +233,8 @@ Future<void> _openAddPlantPage() async {
     );
   }
 
-  // Teks estimasi panen dan penempatan berasal dari PlantModel.
+  // Teks estimasi panen berasal dari PlantModel.
   String _getHarvestText(PlantModel plant) => plant.harvestStatusText;
-
-  String _getPlacement(PlantModel plant) => plant.placementText;
 
   // Menampilkan card tanaman
 Widget _buildPlantCard(PlantModel plant) {
@@ -246,7 +244,7 @@ Widget _buildPlantCard(PlantModel plant) {
       name: plant.label.isNotEmpty
           ? plant.label
           : plant.displayName,
-      placement: _getPlacement(plant),
+      location: plant.locationText,
       harvest: _getHarvestText(plant),
       healthy: plant.isHealthy,
       iconAsset: _plantIcon,

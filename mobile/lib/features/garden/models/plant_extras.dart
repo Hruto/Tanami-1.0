@@ -14,6 +14,14 @@ class PlantLabels {
   static String irrigationLabel(String? code) =>
       irrigation[code] ?? 'Belum diatur';
 
+  /// Kategori hasil panen, urut seperti di desain.
+  static const Map<String, String> harvestQualities = {
+    'gagal': 'Gagal Panen',
+    'kurang_optimal': 'Kurang Optimal',
+    'normal': 'Panen Normal',
+    'panen_raya': 'Panen Raya',
+  };
+
   /// Alasan yang boleh dikirim klien saat mengakhiri tracking.
   /// `productive_period_over` hanya dipakai sistem; sisanya di luar daftar
   /// ini adalah nilai lama (v0.3) yang tidak boleh dipakai lagi.
@@ -130,13 +138,11 @@ class HarvestResult {
   final int sequence;
   final double? quantityKg;
   final String? qualityLabel;
-  final double? successPct;
 
   const HarvestResult({
     required this.sequence,
     this.quantityKg,
     this.qualityLabel,
-    this.successPct,
   });
 
   factory HarvestResult.fromJson(Map<String, dynamic> json) {
@@ -144,7 +150,6 @@ class HarvestResult {
       sequence: (json['sequence'] as num?)?.toInt() ?? 0,
       quantityKg: (json['quantity_kg'] as num?)?.toDouble(),
       qualityLabel: json['quality_label']?.toString(),
-      successPct: (json['success_pct'] as num?)?.toDouble(),
     );
   }
 }

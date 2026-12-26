@@ -56,6 +56,9 @@ class AuthService {
         await _apiClient.post(
           ApiConfig.logout,
           {'refresh_token': refreshToken},
+          // Tanpa token akses: token kedaluwarsa akan memicu refresh, dan
+          // refresh token yang hendak dicabut keburu diganti.
+          requiresAuth: false,
         );
       }
     } catch (_) {
