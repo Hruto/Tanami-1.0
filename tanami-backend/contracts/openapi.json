@@ -2741,14 +2741,7 @@
             "title": "Note"
           },
           "quality": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HarvestQuality"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/HarvestQuality"
           },
           "quantity_kg": {
             "anyOf": [
@@ -2767,6 +2760,9 @@
             "title": "Quantity Kg"
           }
         },
+        "required": [
+          "quality"
+        ],
         "title": "HarvestCreate",
         "type": "object"
       },
@@ -2847,17 +2843,6 @@
           "sequence": {
             "title": "Sequence",
             "type": "integer"
-          },
-          "success_pct": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Success Pct"
           }
         },
         "required": [
@@ -2905,7 +2890,7 @@
         "type": "object"
       },
       "HarvestQuality": {
-        "description": "Hasil akhir panen — dropdown di form, bukan teks bebas (pasca-rapat).",
+        "description": "Hasil akhir panen: dipilih pengguna lewat dropdown, tidak dihitung dari kg.",
         "enum": [
           "gagal",
           "kurang_optimal",

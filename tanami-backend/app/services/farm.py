@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from zoneinfo import ZoneInfo
 
@@ -17,7 +16,6 @@ from app.domain import (
     COMMODITY_LABELS_V2,
     DEFAULT_MATERIAL,
     DISEASE_LABELS,
-    EXPECTED_YIELD_KG,
     HARVEST_QUALITY_LABELS,
     IRRIGATION_INTERVAL_DAYS,
     MATERIALS_BY_COMMODITY,
@@ -30,7 +28,6 @@ from app.domain import (
     PushState,
     ReminderStatus,
     TrackingEndReason,
-    harvest_quality_from_pct,
 )
 from app.models.content import Disease, Region
 from app.models.episode import DiseaseEpisode
@@ -505,13 +502,9 @@ class PlantService:
             recorded_by=user_id,
             harvested_at=noon_utc(day, self.tz),
             sequence=len(rows) + 1,
-            quality=None,
-            success_pct=None,
+            quality=payload.quality.value,
             quality_note=payload.note,
             quantity_kg=payload.quantity_kg,
-        )
-        self._apply_harvest_result(
-            record, plant.commodity_code, payload.quality, payload.quantity_kg
         )
         self.session.add(record)
         await self.session.commit()
@@ -539,12 +532,8 @@ class PlantService:
             record.quality_note = data["note"]
         if "quantity_kg" in data:
             record.quantity_kg = data["quantity_kg"]
-        self._apply_harvest_result(
-            record,
-            plant.commodity_code,
-            HarvestQuality(data["quality"]) if data.get("quality") else None,
-            data.get("quantity_kg", record.quantity_kg),
-        )
+        if payload.quality is not None:
+            record.quality = payload.quality.value
         await self.session.flush()
         await self._renumber(plant.id)
         await self.session.commit()
@@ -889,7 +878,6 @@ class PlantService:
             quality_label=HARVEST_QUALITY_LABELS.get(HarvestQuality(row.quality))
             if row.quality
             else None,
-            success_pct=float(row.success_pct) if row.success_pct is not None else None,
             note=row.quality_note,
             quantity_kg=float(row.quantity_kg) if row.quantity_kg is not None else None,
             created_at=row.created_at,
@@ -1027,29 +1015,6 @@ class PlantService:
         if age > timedelta(days=self.settings.plant_status_stale_days):
             return f"Tidak ada scan dalam {self.settings.plant_status_stale_days} hari terakhir."
         return None
-
-    def _apply_harvest_result(
-        self,
-        record: HarvestRecord,
-        commodity: str,
-        quality: HarvestQuality | None,
-        quantity_kg: Decimal | None,
-    ) -> None:
-        """Hitung persen keberhasilan dan turunkan kategori dari persen itu."""
-        expected = EXPECTED_YIELD_KG.get(commodity)
-        if quantity_kg is None or not expected:
-            record.success_pct = None
-            record.quality = quality.value if quality else None
-            return
-        pct = float(quantity_kg) / expected * 100
-        derived = harvest_quality_from_pct(pct)
-        if quality is not None and quality != derived:
-            raise ValidationError(
-                "Kategori hasil panen tidak sesuai dengan jumlah kg yang diisi.",
-                details={"field": "quality", "expected": derived.value},
-            )
-        record.success_pct = Decimal(str(round(pct, 2)))
-        record.quality = derived.value
 
     async def update_irrigation(
         self, user_id: UUID, plant_id: UUID, payload: IrrigationChangeCreate

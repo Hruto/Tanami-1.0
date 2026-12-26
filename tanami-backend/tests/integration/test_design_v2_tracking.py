@@ -46,25 +46,28 @@ async def diseases(session_factory: async_sessionmaker[AsyncSession]) -> AsyncIt
     """Reviewed knowledge-base rows for the mango and citrus codes the tests use."""
     async with session_factory() as db:
         for code, commodity, name, cause, delay in DISEASES:
+            # Overwritten, not skipped: the seed ships the mango rows with its own
+            # text and these tests assert on the text below.
+            fields: dict[str, Any] = {
+                "commodity_code": commodity,
+                "name_id": name,
+                "cause_category": cause,
+                "symptoms": "Bercak pada daun.",
+                "causes_text": "Cendawan.",
+                "prevention": "Pangkas tajuk agar tidak lembap. Bersihkan daun gugur.",
+                "treatments": {"first_aid": ["Pangkas daun bergejala."]},
+                "harvest_delay_days": delay,
+                "reviewed_by": "Tim Agronomi",
+                "reviewed_at": TODAY,
+                "is_active": True,
+            }
             found = await db.execute(select(Disease).where(Disease.code == code))
-            if found.scalar_one_or_none():
+            row = found.scalar_one_or_none()
+            if row is None:
+                db.add(Disease(code=code, **fields))
                 continue
-            db.add(
-                Disease(
-                    code=code,
-                    commodity_code=commodity,
-                    name_id=name,
-                    cause_category=cause,
-                    symptoms="Bercak pada daun.",
-                    causes_text="Cendawan.",
-                    prevention="Pangkas tajuk agar tidak lembap. Bersihkan daun gugur.",
-                    treatments={"first_aid": ["Pangkas daun bergejala."]},
-                    harvest_delay_days=delay,
-                    reviewed_by="Tim Agronomi",
-                    reviewed_at=TODAY,
-                    is_active=True,
-                )
-            )
+            for key, value in fields.items():
+                setattr(row, key, value)
         await db.commit()
     yield
 
@@ -102,7 +105,7 @@ async def get_plant(client: AsyncClient, headers: dict[str, str], plant_id: str)
 async def harvest(
     client: AsyncClient, headers: dict[str, str], plant_id: str, day: date | None = None, **kw: Any
 ) -> Any:
-    payload = {"harvested_at": day.isoformat()} if day else {}
+    payload = {"quality": "normal", **({"harvested_at": day.isoformat()} if day else {})}
     return await client.post(
         f"/api/v1/plants/{plant_id}/harvests", json={**payload, **kw}, headers=headers
     )

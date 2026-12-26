@@ -11,7 +11,6 @@ Semua perubahan ini sudah diterapkan langsung di `main`, diverifikasi dengan 309
 | `placement` di kebun | tidak ada; konsep indoor/outdoor dihapus (migrasi `0010`) |
 | `DELETE /plants/{id}`, `DELETE /farms/{id}` (archive) | dihapus; pakai `POST /plants/{id}/end` |
 | `quality_note` string | `quality` = `gagal` / `kurang_optimal` / `normal` / `panen_raya` |
-| tidak ada persen panen | `success_pct` dihitung backend |
 | jadwal irigasi statis | `PATCH /plants/{id}/irrigation` + riwayat + saran cuaca |
 | tidak ada ringkasan perjalanan | `GET /plants/{id}/progress` |
 
@@ -69,11 +68,8 @@ aplikasi; backend hanya menerima file JPG/PNG (batas ukuran & resolusi sesuai
   selain itu ditolak 400.
 - Cuaca BMKG dipakai bila prakiraan tersedia; `weather_used` bernilai `true`
   saat prakiraan dipakai.
-- `success_pct = quantity_kg / target_panen_komiditas × 100`; kategori
-  `quality` diturunkan dari persen itu. Jika keduanya dikirim dan tidak cocok,
-  respons 400.
-- Kisaran kategori: `<20` gagal, `20–<70` kurang optimal, `70–100` normal,
-  `>100` panen raya.
+- `quality` dipilih pengguna lewat dropdown dan wajib saat mencatat panen
+  (diubah 26 Des 2026). Persentase terhadap target kg dihapus (migrasi `0011`).
 - `POST /plants/{id}/end` tetap dipakai untuk mengakhiri tracking; alasan
   yang diterima: `productive_period_over`, `disease`, `cut_down`, `died_other`,
   `other`.
@@ -83,6 +79,6 @@ aplikasi; backend hanya menerima file JPG/PNG (batas ukuran & resolusi sesuai
 
 `migrations/versions/0006_post_meeting.py` — menambah
 `plants.nursery_started_at`, tabel `irrigation_changes`, serta
-`harvest_records.quality` dan `harvest_records.success_pct`.
+`harvest_records.quality`.
 `migrations/versions/0010_remove_placement.py` — menghapus `farms.placement`
 dan `plants.placement` beserta CHECK/index; konsep indoor/outdoor tidak dipakai lagi.

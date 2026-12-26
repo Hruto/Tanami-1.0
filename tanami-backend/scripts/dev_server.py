@@ -2,6 +2,7 @@
 
     python scripts/dev_server.py             # http://127.0.0.1:8000, demo data
     python scripts/dev_server.py --no-demo   # same, empty database
+    python scripts/dev_server.py --vision-url http://127.0.0.1:8001   # real scans
 
 PostgreSQL is an embedded ``pgserver`` cluster in ``.devdata/``, Redis is
 fakeredis, photos live in memory and the vision model is a deterministic stub.
@@ -46,7 +47,7 @@ from app.main import create_app  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.providers.push import LogPushProvider  # noqa: E402
 from app.providers.storage import MemoryStorage  # noqa: E402
-from app.providers.vision import VisionResult  # noqa: E402
+from app.providers.vision import VisionResult, build_vision_client  # noqa: E402
 from app.providers.weather import build_weather_provider  # noqa: E402
 from fakeredis import FakeAsyncRedis  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
@@ -54,7 +55,9 @@ from PIL import Image, ImageDraw  # noqa: E402
 from sqlalchemy import text, update  # noqa: E402
 
 DEMO_PASSWORD = "tanami-demo-123"  # noqa: S105 - local demo only
-DEV_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5127,http://127.0.0.1:5127"
+DEV_ORIGINS = ",".join(
+    f"http://{host}:{port}" for port in (5173, 5127) for host in ("localhost", "127.0.0.1")
+)
 
 STAFF = (
     ("admin", "Rina Wulandari", "admin"),
@@ -86,22 +89,17 @@ REGIONS = (
     "32.73.05.1001",
     "31.71.03.1001",
 )
-CAUSES = {
-    "healthy": CauseCategory.HEALTHY.value,
-    "anthracnose": "fungus",
-    "cercospora_leaf_spot": "fungus",
-    "bacterial_wilt": "bacteria",
-    "leaf_curl_virus": "virus",
-    "pest_damage": "pest",
-    "nutrient_deficiency": "nutrient_deficiency",
+# Same codes as tanami-vision (design 11.5), so demo scans behave like real ones.
+SICK_CODES: dict[str, dict[str, str]] = {
+    "mango": {
+        "mango_anthracnose": "fungus",
+        "mango_powdery_mildew": "fungus",
+        "mango_bacterial_canker": "bacteria",
+        "mango_gall_midge": "pest",
+    },
+    "citrus": {"citrus_canker": "bacteria", "citrus_melanose": "fungus"},
+    "tomato": {"tomato_early_blight": "fungus", "tomato_bacterial_spot": "bacteria"},
 }
-WEIGHTED_CODES = (
-    ["healthy"] * 5
-    + ["anthracnose"] * 4
-    + ["cercospora_leaf_spot"] * 3
-    + ["leaf_curl_virus"] * 2
-    + ["bacterial_wilt", "pest_damage", "nutrient_deficiency"]
-)
 
 
 class DemoVision:
@@ -109,7 +107,7 @@ class DemoVision:
 
     def __init__(self, seed: int = 7) -> None:
         self.rng = random.Random(seed)  # noqa: S311 - not security relevant
-        self.forced: list[str] = []
+        self.forced: list[bool] = []  # True: the next scan finds a disease
 
     async def predict(
         self,
@@ -120,7 +118,9 @@ class DemoVision:
         client_uuid: str,  # noqa: ARG002 - protocol signature
         commodity_code: str,
     ) -> VisionResult:
-        code = self.forced.pop(0) if self.forced else self.rng.choice(WEIGHTED_CODES)
+        causes = SICK_CODES[commodity_code]
+        sick = self.forced.pop(0) if self.forced else self.rng.random() < 0.7
+        code = self.rng.choice(list(causes)) if sick else "healthy"
         roll = self.rng.random()
         status = "confident" if roll < 0.7 else "uncertain" if roll < 0.92 else "unknown"
         confidence = round(
@@ -132,7 +132,7 @@ class DemoVision:
             top = {
                 "disease_code": code,
                 "label": DISEASE_LABELS[code],
-                "cause_category": CAUSES[code],
+                "cause_category": causes.get(code, CauseCategory.HEALTHY.value),
                 "confidence": confidence,
             }
         result: dict[str, object] = {
@@ -301,9 +301,7 @@ async def populate(state: AppState) -> None:
                         json={
                             "label": f"{COMMODITY_LABELS_V2[commodity]} {number + 1}",
                             "variety": COMMODITY_LABELS_V2[commodity],
-                            "nursery_started_at": (
-                                planted - timedelta(days=30)
-                            ).isoformat(),
+                            "nursery_started_at": (planted - timedelta(days=30)).isoformat(),
                             "planted_at": planted.isoformat(),
                         },
                         headers=headers,
@@ -312,9 +310,7 @@ async def populate(state: AppState) -> None:
                 for _ in range(rng.randint(0, 3)):
                     sick = rng.random() < 0.6
                     if isinstance(vision, DemoVision):
-                        vision.forced.append(
-                            rng.choice([c for c in WEIGHTED_CODES if (c != "healthy") == sick])
-                        )
+                        vision.forced.append(sick)
                     captured = now - timedelta(days=rng.randint(0, 13), hours=rng.randint(0, 9))
                     scan = await _ok(
                         await http.post(
@@ -455,6 +451,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
     parser.add_argument("--no-demo", action="store_true", help="start with an empty database")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--vision-url", help="send app scans to a running tanami-vision")
     args = parser.parse_args()
 
     settings = dev_settings(start_database())
@@ -468,6 +465,11 @@ def main() -> None:
         await state.engine.dispose()
 
     asyncio.run(prepare())
+    if args.vision_url:
+        # Only after seeding: the demo photos are drawings, not leaves.
+        state.vision = build_vision_client(
+            settings.model_copy(update={"vision_base_url": args.vision_url})
+        )
     print(f"Tanami API lokal: http://127.0.0.1:{args.port}/docs")
     if not args.no_demo:
         print(f"Akun demo: admin / ahli / moderator, sandi {DEMO_PASSWORD}")

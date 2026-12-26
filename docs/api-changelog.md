@@ -18,7 +18,7 @@ Kontrak tergenerate: `contracts/openapi.json` (**67 path**). Jangan menyalin con
 | Penempatan | `placement` di Farm | tidak ada; konsep indoor/outdoor dihapus | klien tidak mengirim field apa pun |
 | Archive | `DELETE /plants/{id}`, `DELETE /farms/{id}` | dihapus; `POST /plants/{id}/end` | klien pakai end-tracking |
 | Thumbnail | dua panggilan | satu panggilan multipart | `photo` dikirim bareng create |
-| Hasil panen | `quality_note` string | `quality` (4 kategori) + `success_pct` | backend hitung persen & kategori |
+| Hasil panen | `quality_note` string | `quality` (4 kategori) | klien kirim kategori (dropdown, wajib) |
 | Irigasi | jadwal statis | bisa diubah + riwayat + saran cuaca | klien kirim `schedule` |
 | Perkembangan | tidak ada ringkasan | `GET /plants/{id}/progress` | backend hitung dari profil + episode |
 | Update profil | dua endpoint (`PATCH /users/me` + `POST /users/me/password`) | satu `PATCH /users/me`, password opsional | klien kirim field profil + password sekaligus |
@@ -115,10 +115,10 @@ final res = await req.send();
    tanggal pembibitan; kalau kosong, disamakan backend.
 3. `age_days` dihitung dari `nursery_started_at`, bukan `planted_at`.
 4. Cuaca BMKG dipakai bila prakiraan tersedia; `weather_used` bernilai `true` saat prakiraan dipakai.
-5. `success_pct = quantity_kg ÷ target_komoditas × 100`. Kategori `quality` diturunkan dari persen:
-   `<20` → `gagal`, `20–<70` → `kurang_optimal`, `70–100` → `normal`, `>100` → `panen_raya`.
-   Kalau klien mengirim `quality` yang bertentangan dengan `quantity_kg` → `400`.
-   Kalau `quantity_kg` kosong, persen tidak dihitung dan kategori mengikuti input klien.
+5. `quality` dipilih pengguna lewat dropdown dan **wajib** saat mencatat panen (`gagal`,
+   `kurang_optimal`, `normal`, `panen_raya`); `quantity_kg` dan `note` opsional.
+   **Diubah 26 Des 2026:** kategori tidak lagi diturunkan dari kg, dan `success_pct` dihapus
+   dari respons serta database (migrasi `0011`).
 6. `growth_stage` dan persentase kematangan tidak ada di kontrak. Fase keluar sebagai
    `lifecycle_phase` (dihitung) dan `percent_to_first_harvest` (endpoint progress).
 7. `POST /plants/{id}/end` menerima `reason`: `productive_period_over`, `disease`, `cut_down`,

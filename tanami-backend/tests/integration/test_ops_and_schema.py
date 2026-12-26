@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from app.db.base import Base
@@ -46,6 +49,17 @@ async def test_disease_knowledge_base(client: AsyncClient) -> None:
     detail = (await client.get("/api/v1/diseases/anthracnose", headers=headers)).json()["data"]
     assert detail["treatments"]["safety_note"] and detail["reviewed_by"]
     assert (await client.get("/api/v1/diseases/zzz", headers=headers)).status_code == 404
+
+
+async def test_every_mango_class_of_the_model_has_a_knowledge_base_row(
+    client: AsyncClient,
+) -> None:
+    """Without the row a scan is stored with no advice and cannot be confirmed."""
+    manifest = Path(__file__).parents[3] / "models" / "disease-mango-v0.2.0" / "manifest.json"
+    labels = set(json.loads(manifest.read_text(encoding="utf-8"))["labels"])
+    headers = auth_headers(await register(client))
+    listing = (await client.get("/api/v1/diseases?commodity_code=mango", headers=headers)).json()
+    assert labels <= {row["code"] for row in listing["data"]}
 
 
 async def test_models_and_migrations_agree(engine: AsyncEngine) -> None:

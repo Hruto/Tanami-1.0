@@ -384,8 +384,8 @@ class HarvestCreate(ApiModel):
     """A harvest. ``harvested_at`` is a day (``2026-11-08``); omitted means today."""
 
     harvested_at: date | datetime | None = None
-    # Pasca-rapat: pilihan kategori, bukan catatan bebas.
-    quality: HarvestQuality | None = None
+    # The user's own pick from the dropdown; never derived from ``quantity_kg``.
+    quality: HarvestQuality
     quantity_kg: Decimal | None = Field(default=None, ge=0, le=1_000_000)
     note: str | None = Field(default=None, max_length=1000)
 
@@ -404,7 +404,6 @@ class HarvestOut(ApiModel):
     harvested_at: date
     quality: HarvestQuality | None
     quality_label: str | None = None
-    success_pct: float | None = None
     note: str | None = None
     quantity_kg: float | None
     created_at: datetime

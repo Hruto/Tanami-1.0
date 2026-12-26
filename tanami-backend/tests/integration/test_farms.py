@@ -115,7 +115,9 @@ async def test_harvests_are_repeatable_until_tracking_ends(client: AsyncClient) 
     picked = datetime.now(UTC) - timedelta(days=1)
 
     first = await client.post(
-        url, json={"harvested_at": picked.isoformat(), "quantity_kg": 12.5}, headers=headers
+        url,
+        json={"quality": "normal", "harvested_at": picked.isoformat(), "quantity_kg": 12.5},
+        headers=headers,
     )
     assert first.status_code == 201, first.text
     assert first.json()["data"]["sequence"] == 1
@@ -124,8 +126,10 @@ async def test_harvests_are_repeatable_until_tracking_ends(client: AsyncClient) 
 
     # design 5.3/8.4: no "final" harvest in v2 — each harvest is panen ke-n and
     # moves the next estimate on from its own date.
-    assert (await client.post(url, json={"is_final": True}, headers=headers)).status_code == 400
-    second = await client.post(url, json={}, headers=headers)  # no date: today
+    assert (
+        await client.post(url, json={"quality": "normal", "is_final": True}, headers=headers)
+    ).status_code == 400
+    second = await client.post(url, json={"quality": "normal"}, headers=headers)  # no date: today
     assert second.status_code == 201, second.text
     body = second.json()["data"]
     assert body["sequence"] == 2
@@ -136,11 +140,13 @@ async def test_harvests_are_repeatable_until_tracking_ends(client: AsyncClient) 
     listed = (await client.get(url, headers=headers)).json()["data"]
     assert [row["sequence"] for row in listed] == [1, 2]
 
-    naive = await client.post(url, json={"harvested_at": "2026-11-01T08:00:00"}, headers=headers)
+    naive = await client.post(
+        url, json={"quality": "normal", "harvested_at": "2026-11-01T08:00:00"}, headers=headers
+    )
     assert naive.status_code == 400
     future = (datetime.now(UTC) + timedelta(days=2)).isoformat()
     assert (
-        await client.post(url, json={"harvested_at": future}, headers=headers)
+        await client.post(url, json={"quality": "normal", "harvested_at": future}, headers=headers)
     ).status_code == 400
 
     timeline = (await client.get(f"{detail_url}/timeline?limit=1", headers=headers)).json()
@@ -155,7 +161,7 @@ async def test_harvests_are_repeatable_until_tracking_ends(client: AsyncClient) 
     ended = await client.post(f"{detail_url}/end", json={"reason": "cut_down"}, headers=headers)
     assert ended.status_code == 200, ended.text
     assert ended.json()["data"]["outcome"] == "ended_early"
-    assert (await client.post(url, json={}, headers=headers)).status_code == 400
+    assert (await client.post(url, json={"quality": "normal"}, headers=headers)).status_code == 400
 
 
 async def test_region_search_and_resolve(client: AsyncClient) -> None:

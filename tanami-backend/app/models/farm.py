@@ -201,7 +201,6 @@ class HarvestRecord(Base):
     sequence: Mapped[int] = mapped_column(Integer, nullable=False)
     quality_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     quality: Mapped[str | None] = mapped_column(String(24), nullable=True)
-    success_pct: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     quantity_kg: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
 
     created_at: Mapped[datetime] = created_at_column()

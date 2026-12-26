@@ -52,16 +52,16 @@ class VisionResult:
     raw: dict[str, Any] = field(default_factory=dict)
 
 
-def _error_code(response: httpx.Response) -> str | None:
+def _rejected_field(response: httpx.Response) -> str | None:
+    """``error.details.field`` of a vision error envelope, if it has one."""
     try:
         body = response.json()
     except ValueError:
         return None
     error = body.get("error") if isinstance(body, dict) else None
-    if isinstance(error, dict):
-        code = error.get("code")
-        return str(code) if code is not None else None
-    return None
+    details = error.get("details") if isinstance(error, dict) else None
+    field_name = details.get("field") if isinstance(details, dict) else None
+    return str(field_name) if field_name is not None else None
 
 
 class VisionClient:
@@ -166,13 +166,18 @@ class VisionClient:
             raise ServiceUnavailable("Hasil analisis foto tidak dapat dibaca.") from exc
 
     def _client_error(self, response: httpx.Response) -> AppError:
-        _error_code(response)
         if response.status_code == 413:
             return PayloadTooLarge("Foto terlalu besar. Kompres ulang lalu coba lagi.")
         if response.status_code == 415:
             return UnsupportedMediaType("Format foto tidak didukung. Gunakan JPEG atau PNG.")
         if response.status_code == 422:
             return InvalidImage("Gambar ini sepertinya bukan foto daun atau buah.")
+        if response.status_code == 400 and _rejected_field(response) == "commodity_code":
+            # A real model exists for some commodities only.
+            return ValidationError(
+                "Scan penyakit untuk jenis tanaman ini belum tersedia.",
+                details={"field": "commodity_code"},
+            )
         if response.status_code in {400, 401}:
             return ValidationError("Permintaan analisis foto tidak valid.")
         return ServiceUnavailable("Layanan analisis foto sedang bermasalah.")

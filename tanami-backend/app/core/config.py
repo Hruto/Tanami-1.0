@@ -46,7 +46,7 @@ class Settings(BaseSettings):
 
     vision_base_url: str = "http://127.0.0.1:8001"
     vision_service_token: str = ""
-    vision_timeout_seconds: float = Field(default=6.0, gt=2.0, le=30.0)
+    vision_timeout_seconds: float = Field(default=15.0, gt=2.0, le=30.0)
     vision_retries: int = Field(default=2, ge=0, le=5)
 
     max_scan_upload_bytes: int = Field(default=2_097_152, ge=1024, le=52_428_800)

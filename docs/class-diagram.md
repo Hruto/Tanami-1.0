@@ -63,7 +63,6 @@ classDiagram
         +harvested_at: date
         +quantity_kg: Decimal
         +quality: HarvestQuality
-        +success_pct: Decimal
         +note: str
     }
     class DiseaseEpisode {

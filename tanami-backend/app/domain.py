@@ -308,6 +308,22 @@ DISEASE_LABELS: dict[str, str] = {
     "leaf_curl_virus": "Keriting Daun (Virus)",
     "pest_damage": "Kerusakan Akibat Hama",
     "nutrient_deficiency": "Kekurangan Hara",
+    # design v2 (11.5): the codes tanami-vision returns.
+    "mango_anthracnose": "Antraknosa",
+    "mango_bacterial_canker": "Kanker Bakteri",
+    "mango_die_back": "Mati Pucuk",
+    "mango_powdery_mildew": "Embun Tepung",
+    "mango_sooty_mould": "Embun Jelaga",
+    "mango_gall_midge": "Puru Daun (Lalat Puru)",
+    "mango_cutting_weevil": "Kumbang Pemotong Pucuk",
+    "citrus_canker": "Kanker Jeruk",
+    "citrus_greening": "CVPD (Greening/HLB)",
+    "citrus_black_spot": "Bercak Hitam",
+    "citrus_melanose": "Melanosa",
+    "tomato_bacterial_spot": "Bercak Bakteri",
+    "tomato_early_blight": "Bercak Daun Awal",
+    "tomato_late_blight": "Busuk Daun",
+    "tomato_septoria_leaf_spot": "Bercak Daun Septoria",
 }
 
 CAUSE_LABELS: dict[CauseCategory, str] = {
@@ -345,7 +361,7 @@ def commodity_from_variety(variety: str) -> str:
 
 
 class HarvestQuality(StrEnum):
-    """Hasil akhir panen — dropdown di form, bukan teks bebas (pasca-rapat)."""
+    """Hasil akhir panen: dipilih pengguna lewat dropdown, tidak dihitung dari kg."""
 
     GAGAL = "gagal"
     KURANG_OPTIMAL = "kurang_optimal"
@@ -354,28 +370,8 @@ class HarvestQuality(StrEnum):
 
 
 HARVEST_QUALITY_LABELS: dict[HarvestQuality, str] = {
-    HarvestQuality.GAGAL: "Gagal Panen (hasil di bawah 20%)",
-    HarvestQuality.KURANG_OPTIMAL: "Kurang Optimal (20% - 70%)",
-    HarvestQuality.NORMAL: "Panen Normal / Sesuai Target (70% - 100%)",
-    HarvestQuality.PANEN_RAYA: "Panen Raya (melampaui target, >100%)",
+    HarvestQuality.GAGAL: "Gagal Panen",
+    HarvestQuality.KURANG_OPTIMAL: "Kurang Optimal",
+    HarvestQuality.NORMAL: "Panen Normal",
+    HarvestQuality.PANEN_RAYA: "Panen Raya",
 }
-
-# Target hasil panen per pohon, dipakai sebagai penyebut persentase keberhasilan.
-# Angka awal ini berasal dari profil tanaman; saat dataset tersedia, tabel
-# crop_profiles yang menjadi sumbernya.
-EXPECTED_YIELD_KG: dict[str, float] = {
-    "mango": 40.0,
-    "citrus": 25.0,
-    "tomato": 8.0,
-}
-
-
-def harvest_quality_from_pct(success_pct: float) -> HarvestQuality:
-    """Petakan persentase keberhasilan ke 4 kategori hasil akhir."""
-    if success_pct < 20:
-        return HarvestQuality.GAGAL
-    if success_pct < 70:
-        return HarvestQuality.KURANG_OPTIMAL
-    if success_pct <= 100:
-        return HarvestQuality.NORMAL
-    return HarvestQuality.PANEN_RAYA

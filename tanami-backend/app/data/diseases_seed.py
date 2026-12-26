@@ -40,6 +40,8 @@ class DiseaseSeed:
     name_latin: str | None = None
     severity_note: str | None = None
     treatments: dict[str, Any] = field(default_factory=dict)
+    harvest_delay_days: int = 0
+    reviewed_by: str = REVIEWED_BY
 
 
 def _treatments(
@@ -321,6 +323,130 @@ DISEASES: tuple[DiseaseSeed, ...] = (
 )
 
 
+# Mango classes of the first real model (design 11.5). The text comes from the ML
+# team's ``ML/code/disease_info.json``, which has not been through an agronomist
+# yet, so it is signed as such and leaves out its pesticide suggestions: those
+# wait for the expert who reviews the row in the staff dashboard (TQA 8.3).
+UNREVIEWED_BY = "Tim ML Tanami (belum ditinjau ahli)"
+
+
+def _mango(*, steps: list[str], **fields: Any) -> DiseaseSeed:
+    return DiseaseSeed(
+        **fields,
+        prevention=" ".join(steps),
+        treatments=_treatments(
+            first_aid=steps,
+            organic=[],
+            when_to_call_expert=(
+                "Hubungi penyuluh pertanian sebelum memakai bahan kimia, atau bila gejala meluas."
+            ),
+        ),
+        reviewed_by=UNREVIEWED_BY,
+    )
+
+
+MANGO_DISEASES: tuple[DiseaseSeed, ...] = (
+    _mango(
+        code="mango_anthracnose",
+        name_id="Antraknosa",
+        name_latin="Colletotrichum gloeosporioides",
+        cause_category="fungus",
+        harvest_delay_days=14,
+        symptoms="Bercak coklat-hitam tidak beraturan, bisa menyatu.",
+        causes_text="Infeksi jamur Colletotrichum gloeosporioides.",
+        steps=[
+            "Buang dan musnahkan daun bergejala (jangan dijadikan kompos).",
+            "Pangkas ranting sakit dan tajuk yang terlalu rimbun.",
+            "Bersihkan daun gugur di bawah pohon.",
+        ],
+    ),
+    _mango(
+        code="mango_bacterial_canker",
+        name_id="Kanker Bakteri",
+        name_latin="Xanthomonas citri pv. mangiferaeindicae",
+        cause_category="bacteria",
+        harvest_delay_days=14,
+        symptoms="Bercak hitam bersudut, timbul, halo kuning.",
+        causes_text="Infeksi bakteri Xanthomonas yang masuk lewat luka, misalnya gesekan angin.",
+        steps=[
+            "Buang dan musnahkan daun bergejala (jangan dijadikan kompos).",
+            "Bersihkan alat pangkas setelah dipakai pada tanaman sakit.",
+            "Pasang penahan angin (luka dari gesekan jadi pintu masuk bakteri).",
+        ],
+    ),
+    _mango(
+        code="mango_die_back",
+        name_id="Mati Pucuk",
+        name_latin="Lasiodiplodia theobromae",
+        cause_category="fungus",
+        harvest_delay_days=21,
+        symptoms="Daun mengering coklat dari ujung/tepi.",
+        causes_text="Infeksi jamur Lasiodiplodia theobromae.",
+        steps=[
+            "Pangkas bagian sakit sampai ke jaringan sehat.",
+            "Tutup luka pangkasan.",
+            "Bersihkan alat pangkas setelah dipakai pada tanaman sakit.",
+        ],
+    ),
+    _mango(
+        code="mango_powdery_mildew",
+        name_id="Embun Tepung",
+        name_latin="Oidium mangiferae",
+        cause_category="fungus",
+        harvest_delay_days=14,
+        symptoms="Lapisan bubuk putih di permukaan daun.",
+        causes_text="Infeksi jamur Oidium mangiferae. Waspada saat malam dingin dan berembun.",
+        steps=[
+            "Buang dan musnahkan daun bergejala (jangan dijadikan kompos).",
+            "Atur jarak tanam dan pangkas agar sirkulasi udara baik.",
+            "Waspada saat malam dingin dan berembun.",
+        ],
+    ),
+    _mango(
+        code="mango_sooty_mould",
+        name_id="Embun Jelaga",
+        name_latin="Capnodium spp. dan jamur jelaga lain",
+        cause_category="fungus",
+        harvest_delay_days=7,
+        symptoms="Lapisan hitam seperti jelaga, bisa dikerok.",
+        causes_text="Jamur jelaga yang tumbuh di embun madu kutu putih, kutu sisik, atau wereng.",
+        steps=[
+            "Atasi hama penghasil embun madu (kutu putih, kutu sisik, wereng mangga).",
+            "Lap atau semprot daun dengan air sabun.",
+            "Jelaga biasanya hilang sendiri setelah hamanya terkendali.",
+        ],
+    ),
+    _mango(
+        code="mango_gall_midge",
+        name_id="Puru Daun (Lalat Puru)",
+        name_latin="Procontarinia spp.",
+        cause_category="pest",
+        harvest_delay_days=7,
+        symptoms="Bintil kecil menonjol (puru) di daun.",
+        causes_text="Serangan lalat puru (Procontarinia spp.) pada daun muda.",
+        steps=[
+            "Pangkas dan musnahkan daun berpuru.",
+            "Gemburkan tanah di bawah tajuk (memutus kepompong di tanah).",
+            "Pantau saat flush daun muda.",
+        ],
+    ),
+    _mango(
+        code="mango_cutting_weevil",
+        name_id="Kumbang Pemotong Pucuk",
+        name_latin="Deporaus marginatus",
+        cause_category="pest",
+        harvest_delay_days=7,
+        symptoms="Daun muda terpotong rapi seperti digunting.",
+        causes_text="Serangan kumbang Deporaus marginatus pada daun muda.",
+        steps=[
+            "Kumpulkan dan musnahkan potongan daun yang jatuh (berisi telur).",
+            "Gemburkan tanah di bawah tajuk.",
+            "Pantau saat muncul daun muda (flush).",
+        ],
+    ),
+)
+
+
 def disease_rows() -> list[dict[str, Any]]:
     """The rows ``seed_diseases`` upserts, in a form the ORM accepts directly."""
     return [
@@ -335,9 +461,10 @@ def disease_rows() -> list[dict[str, Any]]:
             "prevention": seed.prevention,
             "severity_note": seed.severity_note,
             "treatments": seed.treatments,
-            "reviewed_by": REVIEWED_BY,
+            "harvest_delay_days": seed.harvest_delay_days,
+            "reviewed_by": seed.reviewed_by,
             "reviewed_at": REVIEWED_AT,
             "is_active": True,
         }
-        for seed in DISEASES
+        for seed in (*DISEASES, *MANGO_DISEASES)
     ]

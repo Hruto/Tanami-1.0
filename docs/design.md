@@ -517,7 +517,7 @@ Semua tabel punya `id` (UUID), `created_at`, `updated_at` (`timestamptz`, UTC). 
 - Nilai turunan (`lifecycle_phase`, `next_harvest`, `harvest_count`) **dihitung saat dibaca**, tidak disimpan, agar tidak basi.
 - Constraint: `ended_at`, `end_reason`, dan `outcome` kosong bersamaan atau terisi bersamaan; `end_disease_codes` tidak kosong atau `end_cause_note` terisi bila `end_reason = 'disease'`; `planted_at` tidak di masa depan dan tidak lebih awal dari `nursery_started_at` (dicek di service karena bergantung zona waktu).
 
-**harvest_records**: `plant_id`, `recorded_by`, `harvested_at`, `quantity_kg`, **`quality`** (`gagal`/`kurang_optimal`/`normal`/`panen_raya`), **`success_pct`** (`quantity_kg ÷ EXPECTED_YIELD_KG[commodity] × 100`), **`sequence`** (unik per `plant_id`; diberikan backend = panen ke-n), `quality_note` (warisan, tidak dipakai API baru).
+**harvest_records**: `plant_id`, `recorded_by`, `harvested_at`, `quantity_kg`, **`quality`** (`gagal`/`kurang_optimal`/`normal`/`panen_raya`), dipilih pengguna, **`sequence`** (unik per `plant_id`; diberikan backend = panen ke-n), `quality_note` (warisan, tidak dipakai API baru).
 
 **disease_episodes** (baru): `plant_id`, `disease_code`, `status` (`open`/`resolved`), `opened_at`, `opened_by_scan_id` (boleh null bila scan dihapus), `last_seen_at`, `delay_days` (salinan saat dibuka), `resolved_at`, `close_reason`. Indeks unik parsial: satu episode `open` per (`plant_id`, `disease_code`).
 
@@ -621,7 +621,7 @@ Konten ini **dibuat dan ditinjau ahli**. Tidak ada angka dosis sampai ada tinjau
 | GET | `/plants?status=active\|ended&commodity_code=&outcome=&cursor=` | Tanaman aktif (Tracking) atau diakhiri (Riwayat Tanaman) |
 | GET/PATCH | `/plants/{plant_id}` | Detail / ubah `label`, `variety`, `nursery_started_at`, `planted_at`, `quantity`, `irrigation_schedule`, `planting_material` (perkiraan dihitung ulang) |
 | POST | `/plants/{plant_id}/end` | `{ "reason", "disease_codes"?, "cause_note"?, "note"? }` (aturan 8.6) -> tanaman dengan `outcome` |
-| GET/POST | `/plants/{plant_id}/harvests` | Daftar panen (urut `sequence`) / catat panen `{ "harvested_at"?, "quantity_kg"?, "quality"?, "note"? }` -> `{ id, sequence, ..., "quality_label", "success_pct", "next_harvest" }` |
+| GET/POST | `/plants/{plant_id}/harvests` | Daftar panen (urut `sequence`) / catat panen `{ "harvested_at"?, "quality", "quantity_kg"?, "note"? }` (`quality` pilihan pengguna, wajib) -> `{ id, sequence, ..., "quality_label", "next_harvest" }` |
 | PATCH/DELETE | `/plants/{plant_id}/harvests/{harvest_id}` | Ubah / hapus catatan panen (nomor urut dihitung ulang) |
 | PATCH | `/plants/{plant_id}/irrigation` | `{ "schedule", "reason"? }`; perubahan dicatat di `irrigation_changes` |
 | GET | `/plants/{plant_id}/irrigation/history` | Riwayat perubahan jadwal, terbaru dulu |
@@ -1416,7 +1416,7 @@ Kode sudah selaras dengan design v2 (tiga komoditas). Rincian pekerjaan per tim:
 
 | Tim | Pekerjaan |
 |---|---|
-| **Backend** | Migrasi `0001`–`0010`: `0005` (crop_profiles, disease_episodes, plants v2, hapus detection_plants), `0006` (nursery_started_at, irrigation_changes, quality/success_pct; `placement` dihapus di `0010`), `0007` (default `scans.commodity_code` → `mango`), `0008` (`users.avatar_key`), `0009` (komoditas ketiga `strawberry` → `tomato`, `runner` dihapus), `0010` (hapus `placement` dari `farms`/`plants`). Endpoint 10.5/10.6/10.8/10.10; hapus `/detection-plants*`; `PATCH /users/me` menangani profil + password; `POST`/`DELETE /users/me/avatar` menangani foto. Perbarui `contracts/openapi.json` dan tes kontrak. |
+| **Backend** | Migrasi `0001`–`0011`: `0005` (crop_profiles, disease_episodes, plants v2, hapus detection_plants), `0006` (nursery_started_at, irrigation_changes, quality; `placement` dihapus di `0010`), `0007` (default `scans.commodity_code` → `mango`), `0008` (`users.avatar_key`), `0009` (komoditas ketiga `strawberry` → `tomato`, `runner` dihapus), `0010` (hapus `placement` dari `farms`/`plants`), `0011` (hapus `harvest_records.success_pct`). Endpoint 10.5/10.6/10.8/10.10; hapus `/detection-plants*`; `PATCH /users/me` menangani profil + password; `POST`/`DELETE /users/me/avatar` menangani foto. Perbarui `contracts/openapi.json` dan tes kontrak. |
 | **Vision/ML** | `POST /v1/predict` menerima `commodity_code` (default `mango`); manifest model per jenis; kelas 11.5; `invalid_reason`. Service berjalan di port 8001, stateless tanpa database; model aktif + shadow dimuat lewat `ModelRegistry`, reload via `POST /v1/models/reload`. Model cabai dan ripeness dipensiunkan: **SELESAI**. Rencana berikutnya mengikuti draft 2 (bagian 19): `00_audit` untuk tomat/padi/jagung/apel, `taxonomy.yaml`, tiga lapis tolak, kontrak output baru—**belum diimplementasikan**, menunggu keputusan terbuka 19-22. |
 | **Frontend (`mobile/`, Flutter)** | Navigasi 5 tab baru (bagian 4); layar S06, S07, S10-S18; Kartu Perkiraan Panen, Timeline Fase, Kartu Konfirmasi Penyakit, Lencana Status Akhir, filter Riwayat Scan; hapus layar Daftar/History Deteksi; antrean offline untuk catatan panen. Saat ini baru auth (welcome/login/register). |
 | **Admin (`tanami-admin`)** | Ringkasan dengan status akhir dan statistik per jenis; Basis penyakit dengan filter jenis dan `harvest_delay_days`; layar Profil tanaman; `allowed_labels` per jenis di Tinjauan deteksi. |

@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 import pytest
 from app.core.config import Settings
-from app.core.errors import InvalidImage, ServiceUnavailable
+from app.core.errors import InvalidImage, ServiceUnavailable, ValidationError
 from app.providers.push import FcmV1PushProvider, PushOutcome
 from app.providers.vision import VisionClient
 from app.providers.weather import BmkgWeatherProvider
@@ -144,3 +144,19 @@ async def test_bmkg_provider_maps_failures_to_503() -> None:
     )
     with pytest.raises(ServiceUnavailable):
         await empty.fetch("31.71.03.1001")
+
+
+async def test_vision_names_a_commodity_without_a_model() -> None:
+    def handler(_request: httpx.Request) -> httpx.Response:
+        error = {"code": "validation_error", "details": {"field": "commodity_code"}}
+        return httpx.Response(400, json={"error": error})
+
+    client = VisionClient(settings(), transport=httpx.MockTransport(handler))
+    with pytest.raises(ValidationError, match="belum tersedia"):
+        await client.predict(
+            scan_type="disease",
+            image=b"x",
+            content_type="image/jpeg",
+            client_uuid="u",
+            commodity_code="citrus",
+        )

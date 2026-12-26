@@ -67,11 +67,22 @@ async def test_panen_menghasilkan_persen_dan_kategori_kualitas(client: AsyncClie
     url = f"/api/v1/plants/{plant['id']}/harvests"
     bad = await client.post(url, json={"quality": "Istimewa"}, headers=headers)
     assert bad.status_code == 400
-    ok = await client.post(url, json={"quantity_kg": 15}, headers=headers)
+    missing = await client.post(url, json={"quantity_kg": 15}, headers=headers)
+    assert missing.status_code == 400
+
+    # The amount never changes or rejects the category the user picked.
+    ok = await client.post(url, json={"quality": "panen_raya", "quantity_kg": 15}, headers=headers)
     assert ok.status_code == 201, ok.text
     record = ok.json()["data"]
-    assert record["quality"] in {"gagal", "kurang_optimal", "normal", "panen_raya"}
-    assert record["success_pct"] is not None
+    assert record["quality"] == "panen_raya" and record["quality_label"] == "Panen Raya"
+    assert record["quantity_kg"] == 15 and "success_pct" not in record
+
+    # Editing the amount keeps the chosen category; editing the category keeps the amount.
+    edited = await client.patch(f"{url}/{record['id']}", json={"quantity_kg": 4}, headers=headers)
+    assert edited.json()["data"]["quality"] == "panen_raya"
+    edited = await client.patch(f"{url}/{record['id']}", json={"quality": "gagal"}, headers=headers)
+    assert edited.json()["data"]["quality_label"] == "Gagal Panen"
+    assert edited.json()["data"]["quantity_kg"] == 4
 
 
 async def test_irigasi_bisa_diubah_dan_riwayatnya_tersimpan(client: AsyncClient) -> None:

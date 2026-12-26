@@ -163,7 +163,6 @@ erDiagram
 | `sequence` | INTEGER | no |  |  |
 | `quality_note` | TEXT | yes |  | legacy; API baru memakai `quality` |
 | `quality` | VARCHAR(24) | yes |  |  |
-| `success_pct` | NUMERIC(6, 2) | yes |  |  |
 | `quantity_kg` | NUMERIC(10, 2) | yes |  |  |
 | `created_at` | timestamptz | no | now() |  |
 | `updated_at` | timestamptz | no | now() |  |
@@ -495,5 +494,6 @@ erDiagram
 | `0008` | `0008_user_avatar.py` | `users.avatar_key` (object key foto profil, nullable). |
 | `0009` | `0009_tomato_commodity.py` | Ganti komoditas ketiga dari stroberi ke tomat. |
 | `0010` | `0010_remove_placement.py` | Hapus `farms.placement` dan `plants.placement` beserta CHECK/index; konsep indoor/outdoor tidak dipakai lagi. |
+| `0011` | `0011_drop_harvest_success_pct.py` | Hapus `harvest_records.success_pct`; kualitas panen dipilih pengguna, tidak dihitung dari kg. |
 
-Migrasi `0001`–`0006` adalah riwayat; jangan menghapus kolom warisan yang masih dipakai uji migrasi. `0007` hanya mengubah default, bukan data. `0008` hanya menambah kolom nullable. `0010` adalah penghapusan yang disengaja; downgrade menambahkan kolom kembali dengan default `outdoor`.
+Migrasi `0001`–`0006` adalah riwayat; jangan menghapus kolom warisan yang masih dipakai uji migrasi. `0007` hanya mengubah default, bukan data. `0008` hanya menambah kolom nullable. `0010` adalah penghapusan yang disengaja; downgrade menambahkan kolom kembali dengan default `outdoor`. `0011` juga penghapusan yang disengaja; downgrade menambahkan kolom kosong.
