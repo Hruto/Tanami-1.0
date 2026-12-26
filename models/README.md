@@ -7,6 +7,25 @@
 > `disease-tomato-v0.1.0/`. Shadow opsional memakai versi `-v0.2.0-rc1`
 > per komoditas.
 
+> **Model asli pertama:** `disease-mango-v0.2.0` (`pipeline: leaf_features`). Folder
+> `v0.1.0` hanya berisi manifest untuk backend stub.
+
+## Menjalankan model mangga
+
+```bash
+python scripts/fetch_segmenter.py   # U2-Net 168 MB ke models/shared/, tidak di-commit
+VISION_MODEL_BACKEND=onnx \
+VISION_SUPPORTED_COMMODITIES='["mango"]' \
+VISION_DISEASE_MODEL_VERSIONS='{"mango":"disease-mango-v0.2.0"}' \
+uvicorn app.asgi:app --port 8001
+```
+
+Pipeline ini membuang latar dengan U2-Net, menghitung 60 fitur, lalu memanggil
+`model.onnx`. Kode fiturnya (`app/inference/leafpipe/`) adalah salinan persis dari
+`ML/code/`; ubah keduanya bersamaan. Ekspor ulang memakai `ML/code/export_onnx.py`.
+Manifest-nya punya field tambahan: `pipeline`, `segmenter`, `prep_version`,
+`feature_version`, `feature_names`.
+
 Tiap versi hidup di folder sendiri dan ditemukan hanya lewat `manifest.json`:
 
 ```

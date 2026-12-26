@@ -62,7 +62,9 @@ class Settings(BaseSettings):
 
     top_k: int = Field(default=3, ge=1, le=10)
     max_concurrent_inference: int = Field(default=4, ge=1)
-    inference_timeout_seconds: float = Field(default=2.0, gt=0)
+    # U2-Net + feature models take about 3 s per photo on a laptop CPU. Keep this
+    # below TANAMI_VISION_TIMEOUT_SECONDS so the backend sees our 503, not its own.
+    inference_timeout_seconds: float = Field(default=10.0, gt=0)
     onnx_intra_op_threads: int = Field(default=2, ge=1)
 
     admin_token: str = ""

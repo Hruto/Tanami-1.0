@@ -247,7 +247,7 @@ kontrak (TQA bagian 6):
 | `VISION_BLUR_MIN_VARIANCE` | 45.0 | Ambang blur (varians Laplacian pada maks 512 px) |
 | `VISION_BRIGHTNESS_MIN/MAX` | 0.15 / 0.92 | Ambang pencahayaan (rata-rata luminance 0–1) |
 | `VISION_TOP_K` | 3 | Jumlah `alternatives` |
-| `VISION_INFERENCE_TIMEOUT_SECONDS` | 2.0 | Batas keras, sesuai TQA 8.4 (p95 ≤ 2 dtk) |
+| `VISION_INFERENCE_TIMEOUT_SECONDS` | 10.0 | Batas keras. Target TQA 8.4 (p95 ≤ 2 dtk) **belum** tercapai oleh `disease-mango-v0.2.0` (± 3 dtk di CPU laptop) |
 | `VISION_MAX_CONCURRENT_INFERENCE` | 4 | Batas inferensi paralel per proses |
 
 `VISION_INFERENCE_TIMEOUT_SECONDS` membungkus antrean limiter + dekode +

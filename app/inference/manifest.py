@@ -33,6 +33,13 @@ class ModelManifest:
     output_activation: str
     sha256: str
     metrics: dict[str, Any] = field(default_factory=dict)
+    # ``pixels`` feeds the resized photo to the network; ``leaf_features`` runs
+    # the segmentation + handmade-feature pipeline in ``leaf_pipeline``.
+    pipeline: str = "pixels"
+    segmenter: str = ""
+    prep_version: str = ""
+    feature_version: str = ""
+    feature_names: tuple[str, ...] = ()
 
 
 def _require(data: dict[str, Any], key: str) -> Any:
@@ -40,6 +47,14 @@ def _require(data: dict[str, Any], key: str) -> Any:
         msg = f"manifest tidak memiliki field wajib '{key}'"
         raise ModelLoadError(msg)
     return data[key]
+
+
+def _relative_path(data: dict[str, Any], key: str, model_version: str) -> str:
+    value = str(_require(data, key))
+    if Path(value).is_absolute() or ".." in Path(value).parts:
+        msg = f"{key} pada manifest {model_version} harus berupa path relatif"
+        raise ModelLoadError(msg)
+    return value
 
 
 def load_manifest(model_dir: Path, model_version: str, commodity_code: str) -> ModelManifest:
@@ -88,11 +103,15 @@ def load_manifest(model_dir: Path, model_version: str, commodity_code: str) -> M
         msg = f"input_size pada manifest {model_version} tidak valid"
         raise ModelLoadError(msg)
 
-    artifact = str(_require(raw, "artifact"))
-    artifact_parts = Path(artifact).parts
-    if Path(artifact).is_absolute() or ".." in artifact_parts:
-        msg = f"artifact pada manifest {model_version} harus berupa path relatif"
+    artifact = _relative_path(raw, "artifact", model_version)
+
+    pipeline = str(raw.get("pipeline", "pixels"))
+    if pipeline not in {"pixels", "leaf_features"}:
+        msg = f"pipeline '{pipeline}' pada manifest {model_version} tidak didukung"
         raise ModelLoadError(msg)
+    is_leaf = pipeline == "leaf_features"
+    segmenter = _relative_path(raw, "segmenter", model_version) if is_leaf else ""
+    feature_names = tuple(str(n) for n in _require(raw, "feature_names")) if is_leaf else ()
 
     normalization = str(raw.get("normalization", "zero_one"))
     if normalization not in {"zero_one", "imagenet"}:
@@ -119,6 +138,11 @@ def load_manifest(model_dir: Path, model_version: str, commodity_code: str) -> M
         output_activation=output_activation,
         sha256=str(raw.get("sha256", "")),
         metrics=dict(raw.get("metrics", {})),
+        pipeline=pipeline,
+        segmenter=segmenter,
+        prep_version=str(raw.get("prep_version", "")),
+        feature_version=str(raw.get("feature_version", "")),
+        feature_names=feature_names,
     )
 
 
@@ -126,5 +150,14 @@ def resolve_artifact(manifest: ModelManifest, model_dir: Path) -> Path:
     path = model_dir / manifest.model_version / manifest.artifact
     if not path.is_file():
         msg = f"artefak model tidak ditemukan: {path}"
+        raise ModelLoadError(msg)
+    return path
+
+
+def resolve_segmenter(manifest: ModelManifest, model_dir: Path) -> Path:
+    """The segmenter is shared between versions, so it is relative to ``model_dir``."""
+    path = model_dir / manifest.segmenter
+    if not path.is_file():
+        msg = f"model segmentasi tidak ditemukan: {path} (jalankan scripts/fetch_segmenter.py)"
         raise ModelLoadError(msg)
     return path

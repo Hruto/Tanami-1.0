@@ -47,6 +47,10 @@ class PreparedImage:
     width: int
     height: int
     quality: QualityReport
+    rgb: np.ndarray  # uint8, original (bounded) resolution, for feature pipelines
+
+    def pixels_for(self, *, original: bool) -> np.ndarray:
+        return self.rgb if original else self.array
 
 
 def _laplacian_variance(gray: np.ndarray) -> float:
@@ -158,4 +162,5 @@ def decode_and_prepare(
         width=rgb.shape[1],
         height=rgb.shape[0],
         quality=quality,
+        rgb=rgb,
     )

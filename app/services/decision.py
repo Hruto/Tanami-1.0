@@ -95,6 +95,12 @@ def build_disease_result(
 ) -> DiseaseResult:
     """Build the always-disease result using ``commodity_code``'s label table."""
     labels = _labels_for(commodity_code)
+    if status is ResultStatus.INVALID_IMAGE:
+        # The pixels were unusable, so every score is meaningless. Returning
+        # candidates would invite the UI to show a diagnosis from a blurry
+        # photo, which design.md 11.4 forbids.
+        return DiseaseResult(top=None, alternatives=[], is_healthy=None, severity=None)
+
     ordered = ranked(prediction.probabilities)
     if not ordered:
         msg = f"model {prediction.model_version} tidak mengembalikan skor apa pun"
@@ -105,12 +111,6 @@ def build_disease_result(
     if top_label is None:
         msg = f"model {prediction.model_version} mengembalikan label tak dikenal: {top_code}"
         raise ValueError(msg)
-
-    if status is ResultStatus.INVALID_IMAGE:
-        # The pixels were unusable, so every score is meaningless. Returning
-        # candidates would invite the UI to show a diagnosis from a blurry
-        # photo, which design.md 11.4 forbids.
-        return DiseaseResult(top=None, alternatives=[], is_healthy=None, severity=None)
 
     if status is ResultStatus.UNKNOWN:
         # No single disease is named, but design.md 11.3 allows candidates so

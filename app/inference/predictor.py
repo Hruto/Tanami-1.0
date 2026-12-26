@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -36,20 +36,42 @@ class RawPrediction:
     model_version: str
     probabilities: dict[str, float]
     inference_ms: float
+    # Why the model itself refused the photo (no leaf, several objects, ...).
+    # Non-empty means ``probabilities`` is empty and the status is invalid_image.
+    rejected: tuple[str, ...] = ()
 
 
 class Predictor(Protocol):
+    # True: ``predict`` wants the uint8 photo, not the resized float array.
+    uses_original_pixels: bool
+
     @property
     def manifest(self) -> ModelManifest: ...
 
     def predict(self, image: np.ndarray) -> RawPrediction: ...
 
 
-def _softmax(logits: np.ndarray) -> np.ndarray:
+def softmax(logits: np.ndarray) -> np.ndarray:
     shifted = logits - np.max(logits, axis=-1, keepdims=True)
     exp = np.exp(shifted)
     result: np.ndarray = exp / np.sum(exp, axis=-1, keepdims=True)
     return result
+
+
+def create_session(artifact: Path, intra_op_threads: int) -> Any:
+    import onnxruntime as ort  # imported lazily so the stub path needs no native runtime
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = intra_op_threads
+    options.inter_op_num_threads = 1
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    try:
+        return ort.InferenceSession(
+            str(artifact), sess_options=options, providers=["CPUExecutionProvider"]
+        )
+    except Exception as exc:  # onnxruntime raises bare Exception subclasses
+        msg = f"gagal memuat artefak ONNX {artifact.name}: {exc}"
+        raise ModelLoadError(msg) from exc
 
 
 def _normalise(image: np.ndarray, mode: str) -> np.ndarray:
@@ -61,6 +83,8 @@ def _normalise(image: np.ndarray, mode: str) -> np.ndarray:
 
 class StubPredictor:
     """Deterministic placeholder used until a trained artifact exists."""
+
+    uses_original_pixels = False
 
     def __init__(self, manifest: ModelManifest) -> None:
         self._manifest = manifest
@@ -90,22 +114,10 @@ class StubPredictor:
 
 
 class OnnxPredictor:
+    uses_original_pixels = False
+
     def __init__(self, manifest: ModelManifest, model_dir: Path, *, intra_op_threads: int) -> None:
-        import onnxruntime as ort  # imported lazily so the stub path needs no native runtime
-
-        artifact = resolve_artifact(manifest, model_dir)
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = intra_op_threads
-        options.inter_op_num_threads = 1
-        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-
-        try:
-            self._session = ort.InferenceSession(
-                str(artifact), sess_options=options, providers=["CPUExecutionProvider"]
-            )
-        except Exception as exc:  # onnxruntime raises bare Exception subclasses
-            msg = f"gagal memuat artefak ONNX {artifact.name}: {exc}"
-            raise ModelLoadError(msg) from exc
+        self._session = create_session(resolve_artifact(manifest, model_dir), intra_op_threads)
 
         available_inputs = {item.name for item in self._session.get_inputs()}
         if manifest.input_name not in available_inputs:
@@ -139,9 +151,7 @@ class OnnxPredictor:
             )
             raise ModelLoadError(msg)
 
-        probabilities = (
-            _softmax(logits) if self._manifest.output_activation == "softmax" else logits
-        )
+        probabilities = softmax(logits) if self._manifest.output_activation == "softmax" else logits
         mapped = {
             label: float(score)
             for label, score in zip(self._manifest.labels, probabilities, strict=True)
@@ -162,4 +172,9 @@ def build_predictor(
 ) -> Predictor:
     if backend == "stub":
         return StubPredictor(manifest)
+    if manifest.pipeline == "leaf_features":
+        # Imported here: it needs SciPy and scikit-image, which the stub does not.
+        from app.inference.leaf_pipeline import LeafFeaturePredictor
+
+        return LeafFeaturePredictor(manifest, model_dir, intra_op_threads=intra_op_threads)
     return OnnxPredictor(manifest, model_dir, intra_op_threads=intra_op_threads)

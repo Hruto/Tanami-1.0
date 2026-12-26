@@ -18,6 +18,8 @@ dependencies = [
   "pillow==13.0.0",
   "numpy==2.5.4",
   "onnxruntime==1.31.0",
+  "scipy==1.18.1",
+  "scikit-image==0.26.0",
   "structlog==26.1.0",
   "prometheus-client==0.26.0",
   "anyio>=4.15.1,<5",
@@ -45,6 +47,8 @@ packages = ["app"]
 line-length = 100
 target-version = "py312"
 src = ["app", "tests", "scripts"]
+# Notebook-shared code owned by the ML and tracking teams; copied verbatim.
+extend-exclude = ["ML", "Tracking", "app/inference/leafpipe"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RET", "ARG", "PTH", "RUF", "ASYNC", "T20"]
@@ -69,6 +73,11 @@ warn_unreachable = true
 warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 files = ["app"]
+exclude = ["app/inference/leafpipe/"]
+
+[[tool.mypy.overrides]]
+module = ["app.inference.leafpipe.*"]
+follow_imports = "skip"
 
 [[tool.mypy.overrides]]
 module = ["onnxruntime", "onnxruntime.*"]

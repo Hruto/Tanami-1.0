@@ -57,7 +57,12 @@ class PredictService:
             settings=self._settings,
             target_size=model.manifest.input_size,
         )
-        return prepared, model.predictor.predict(prepared.array)
+        return prepared, self._score(model, prepared)
+
+    @staticmethod
+    def _score(model: LoadedModel, prepared: PreparedImage) -> RawPrediction:
+        predictor = model.predictor
+        return predictor.predict(prepared.pixels_for(original=predictor.uses_original_pixels))
 
     async def predict(self, command: PredictCommand) -> PredictionData:
         started = time.perf_counter()
@@ -90,7 +95,13 @@ class PredictService:
 
         ordered = sorted(prediction.probabilities.items(), key=lambda item: item[1], reverse=True)
         top_confidence = ordered[0][1] if ordered else 0.0
-        status = decide_status(top_confidence, prepared.quality, self._thresholds)
+        status = self._status(prediction, prepared, top_confidence)
+        if prediction.rejected:
+            logger.info(
+                "photo_rejected",
+                commodity_code=command.commodity_code,
+                reasons=list(prediction.rejected),
+            )
 
         result: DiseaseResult = build_disease_result(
             prediction,
@@ -110,7 +121,7 @@ class PredictService:
             status=status,
             model_version=prediction.model_version,
             commodity_code=command.commodity_code,
-            confidence=round(top_confidence, 4),
+            confidence=round(top_confidence, 4) if ordered else None,
             quality=QualityInfo(blur=prepared.quality.blur, brightness=prepared.quality.brightness),
             result=result,
             shadow_model_version=shadow_version,
@@ -120,6 +131,13 @@ class PredictService:
             # promise when it lands in `scans.result`.
             inference_ms=prediction.inference_ms,
         )
+
+    def _status(
+        self, prediction: RawPrediction, prepared: PreparedImage, confidence: float
+    ) -> ResultStatus:
+        if prediction.rejected:
+            return ResultStatus.INVALID_IMAGE
+        return decide_status(confidence, prepared.quality, self._thresholds)
 
     def _run_shadow(
         self, command: PredictCommand, prepared: PreparedImage
@@ -134,9 +152,9 @@ class PredictService:
             return None, None
 
         try:
-            prediction = shadow.predictor.predict(prepared.array)
+            prediction = self._score(shadow, prepared)
             top_confidence = max(prediction.probabilities.values(), default=0.0)
-            status = decide_status(top_confidence, prepared.quality, self._thresholds)
+            status = self._status(prediction, prepared, top_confidence)
         except Exception as exc:  # a shadow failure must never break the request
             logger.warning(
                 "shadow_inference_failed",

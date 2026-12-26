@@ -49,7 +49,7 @@ Prinsip yang dijaga: model **jujur soal ketidakpastian** (`confident`, `uncertai
 | `scripts/` | Pembuat model stub, ekspor OpenAPI layanan vision |
 | `.github/` | CI per komponen (`ci.yml`, `backend-ci.yml`, `admin-ci.yml`) dan template PR |
 
-**Belum ada di repo ini:** aplikasi mobile `tanami-app` dan eksperimen ML `tanami-ml` (repo terpisah, lihat `tqa.md` bagian 4).
+Aplikasi mobile (Flutter) ada di `mobile/`, eksperimen ML penyakit di `ML/`, dan prototipe estimasi panen di `Tracking/` (belum tersambung ke backend).
 
 ## Arsitektur
 
@@ -164,10 +164,11 @@ Aturan emas: jika kode berbeda dengan `design.md` pada bagian enum, API, atau ko
 |---|---|
 | `tanami-backend`: API R0-R7, database dan migrasi, job, tes, CI | ✅ Ada, selaras design v2 (tiga komoditas) |
 | `tanami-admin`: ruang kerja tim | ✅ Ada, selaras design v2 |
-| `tanami-vision`: kontrak, stub, jalur ONNX, model bayangan, CI, Docker | ✅ Ada, tiga model primer per komoditas |
+| `tanami-vision`: kontrak, stub, jalur ONNX, model bayangan, CI, Docker | ✅ Ada; default memakai stub, model asli baru untuk mangga |
 | Penyesuaian ke design v2 (tracking 3 tanaman buah, episode penyakit, riwayat baru) | ✅ Selesai |
-| Model runtime mangga, jeruk, tomat (`disease-<komoditas>-v0.1.0`) | ✅ Ada; set uji foto lapangan ⏳ |
-| Aplikasi mobile `tanami-app` | ⏳ Belum di repo ini |
+| Model penyakit mangga (`disease-mango-v0.2.0`) | ✅ Ada; set uji foto lapangan dan tinjauan ahli ⏳ |
+| Model penyakit jeruk dan tomat | ⏳ Belum ada; `v0.1.0` hanya stub |
+| Aplikasi mobile (`mobile/`) | 🔄 Masuk, kebun, tanaman, scan, profil tersambung ke API; tab Riwayat dan Forum ⏳ |
 | Profil tanaman dan hari keterlambatan per penyakit yang bersumber dan ditinjau ahli | ⏳ Belum |
 
 **Jalur terpanjang proyek ini adalah data, bukan kode:** foto daun lapangan yang dilabeli ahli, serta angka agronomi yang bersumber jelas.
