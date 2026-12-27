@@ -1,4 +1,3 @@
-
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_config.dart';
 import '../../../core/storage/token_storage.dart';
@@ -20,16 +19,16 @@ class AuthService {
       requiresAuth: false,
     );
 
-    final authResponse = AuthResponse.fromJson(
-      response['data'],
-    );
+    // Setelah daftar, pengguna diarahkan ke halaman masuk (lihat RegisterPage).
+    // Token tidak disimpan di sini supaya aplikasi tidak terlihat "sudah masuk"
+    // bila pengguna menutup aplikasi sebelum login.
+    final data = response['data'];
 
-    await TokenStorage.saveTokens(
-      accessToken: authResponse.accessToken,
-      refreshToken: authResponse.refreshToken,
-    );
+    if (data is! Map<String, dynamic>) {
+      throw Exception('Respons pendaftaran dari server tidak valid.');
+    }
 
-    return authResponse;
+    return AuthResponse.fromJson(data);
   }
 
   // Login
@@ -42,9 +41,45 @@ class AuthService {
       requiresAuth: false,
     );
 
-    final authResponse = AuthResponse.fromJson(
-      response['data'],
-    );
+    return _saveSession(response);
+  }
+
+  // Logout: cabut sesi di server, lalu hapus token di perangkat.
+  //
+  // Token lokal selalu dihapus, bahkan bila server tidak terjangkau, agar
+  // pengguna tidak terjebak di akun yang sudah ingin ditinggalkan.
+  Future<void> logout() async {
+    final refreshToken = await TokenStorage.getRefreshToken();
+
+    try {
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        await _apiClient.post(
+          ApiConfig.logout,
+          {'refresh_token': refreshToken},
+        );
+      }
+    } catch (_) {
+      // Diabaikan: sesi di server akan kedaluwarsa sendiri.
+    } finally {
+      await TokenStorage.clearTokens();
+    }
+  }
+
+  // Apakah ada token tersimpan di perangkat.
+  Future<bool> hasStoredSession() async {
+    final token = await TokenStorage.getRefreshToken();
+
+    return token != null && token.isNotEmpty;
+  }
+
+  Future<AuthResponse> _saveSession(Map<String, dynamic> response) async {
+    final data = response['data'];
+
+    if (data is! Map<String, dynamic>) {
+      throw Exception('Respons autentikasi dari server tidak valid.');
+    }
+
+    final authResponse = AuthResponse.fromJson(data);
 
     await TokenStorage.saveTokens(
       accessToken: authResponse.accessToken,

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -37,7 +36,7 @@ class _LoginPageState extends State<LoginPage> {
     if (_usernameError != null) {
       setState(() {
         _usernameError = _usernameController.text.trim().isEmpty
-            ? 'Nama pengguna wajib diisi.'
+            ? 'Nama pengguna atau email wajib diisi.'
             : null;
       });
     }
@@ -147,7 +146,7 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() {
       _usernameError = _usernameController.text.trim().isEmpty
-          ? 'Nama pengguna wajib diisi.'
+          ? 'Nama pengguna atau email wajib diisi.'
           : null;
 
       _passwordError = _passwordController.text.isEmpty
@@ -164,8 +163,12 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
+      // Backend menerima email atau username pada kolom yang sama.
+      final identity = _usernameController.text.trim();
+
       final request = LoginRequest(
-        username: _usernameController.text.trim(),
+        email: identity.contains('@') ? identity : null,
+        username: identity.contains('@') ? null : identity,
         password: _passwordController.text,
       );
 
@@ -202,7 +205,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
- @override
 Widget build(BuildContext context) {
   return Scaffold(
     backgroundColor: AppColors.background,
@@ -253,8 +255,8 @@ Widget build(BuildContext context) {
                               const SizedBox(height: 45),
 
                               AuthTextField(
-                                label: 'Nama Pengguna',
-                                hint: 'Masukan nama pengguna',
+                                label: 'Nama Pengguna atau Email',
+                                hint: 'Masukan nama pengguna atau email',
                                 iconAsset:
                                     'assets/icons/person_outline.svg',
                                 controller: _usernameController,
