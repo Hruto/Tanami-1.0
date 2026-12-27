@@ -1,7 +1,4 @@
-import 'dart:convert';
 import 'dart:typed_data';
-
-import 'package:http/http.dart' as http;
 
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_config.dart';
@@ -60,6 +57,18 @@ class DiseaseApiService {
   /// Petani mengonfirmasi penyakit.
   Future<void> confirmDisease(String scanId) async {
     await _apiClient.post('$_scansEndpoint/$scanId/confirm-disease', {});
+  }
+
+  /// Mengambil detail satu scan untuk dibuka dari riwayat.
+  Future<ScanResult> getScanDetail(String scanId) async {
+    final response = await _apiClient.get('$_scansEndpoint/$scanId');
+    final data = response['data'];
+
+    if (data is! Map) {
+      throw Exception('Detail scan tidak valid.');
+    }
+
+    return ScanResult.fromJson(Map<String, dynamic>.from(data));
   }
 
   /// Mengambil riwayat scan satu tanaman.
