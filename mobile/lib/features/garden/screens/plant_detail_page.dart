@@ -12,6 +12,7 @@ import '../../disease/services/disease_api_service.dart';
 import '../models/plant_extras.dart';
 import '../models/plant_model.dart';
 import 'camera_capture_page.dart';
+import 'harvest_page.dart';
 import '../services/plant_service.dart';
 
 class PlantDetailPage extends StatefulWidget {
@@ -1367,45 +1368,22 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   // ------------------------------------------------- PANEN & AKHIRI
 
   Future<void> _harvest() async {
-    final input = await showModalBottomSheet<_HarvestInput>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => _HarvestSheet(
-        firstDate: DateTime.tryParse(_plant.plantedAt ?? '') ??
-            DateTime.now().subtract(const Duration(days: 3650)),
-      ),
+    final result = await Navigator.push<HarvestResult>(
+      context,
+      MaterialPageRoute(builder: (_) => HarvestPage(plant: _plant)),
     );
 
-    if (input == null || !mounted) return;
-
-    HarvestResult? result;
-
-    final ok = await _run(() async {
-      result = await _plantService.recordHarvest(
-        _plant.id,
-        harvestedAt: input.date,
-        quantityKg: input.quantityKg,
-        note: input.note,
-      );
-    });
-
-    if (!ok || !mounted) return;
+    if (result == null || !mounted) return;
 
     final saved = result;
-    final detail = saved == null
-        ? ''
-        : [
+    final detail = [
             'Panen ke-${saved.sequence}',
             if (saved.qualityLabel != null) saved.qualityLabel!,
             if (saved.successPct != null)
               '${saved.successPct!.toStringAsFixed(0)}% dari target',
-          ].join(' - ');
+    ].join(' - ');
 
-    _message(detail.isEmpty ? 'Panen dicatat.' : 'Panen dicatat. $detail');
+    _message('Panen dicatat. $detail');
     await _loadAll();
   }
 
@@ -1547,106 +1525,7 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   }
 }
 
-/// Gaya kalender sama dengan form tambah tanaman.
-ThemeData _datePickerTheme(BuildContext context) {
-  return Theme.of(context).copyWith(
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.mediumGreen,
-      onPrimary: Colors.white,
-      surface: AppColors.background,
-      onSurface: AppColors.mediumGreen,
-    ),
-    textTheme: const TextTheme(
-      headlineLarge: TextStyle(fontFamily: 'Alexandria'),
-      headlineMedium: TextStyle(fontFamily: 'Alexandria'),
-      titleLarge: TextStyle(
-        fontFamily: 'Alexandria',
-        fontWeight: FontWeight.w600,
-        color: AppColors.mediumGreen,
-      ),
-      bodyLarge: TextStyle(
-        fontFamily: 'Alexandria',
-        color: AppColors.mediumGreen,
-      ),
-      bodyMedium: TextStyle(
-        fontFamily: 'Alexandria',
-        color: AppColors.mediumGreen,
-      ),
-    ),
-    datePickerTheme: DatePickerThemeData(
-      backgroundColor: AppColors.background,
-      headerBackgroundColor: AppColors.mediumGreen,
-      headerForegroundColor: Colors.white,
-      headerHeadlineStyle: const TextStyle(
-        fontFamily: 'Alexandria',
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
-        color: Colors.white,
-      ),
-      headerHelpStyle: const TextStyle(
-        fontFamily: 'Alexandria',
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        color: Colors.white,
-      ),
-      weekdayStyle: const TextStyle(
-        fontFamily: 'Alexandria',
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        color: AppColors.mediumGreen,
-      ),
-      dayStyle: const TextStyle(
-        fontFamily: 'Alexandria',
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-      ),
-      yearStyle: const TextStyle(
-        fontFamily: 'Alexandria',
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-      ),
-      // Tanggal terpilih menggunakan lingkaran hijau penuh.
-      // State selected diprioritaskan, termasuk saat tanggal terpilih adalah hari ini.
-      todayForegroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        if (states.contains(WidgetState.selected)) return Colors.white;
-        return AppColors.mediumGreen;
-      }),
-      todayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        if (states.contains(WidgetState.selected)) {
-          return AppColors.mediumGreen;
-        }
-        return AppColors.successBackground;
-      }),
-      dayForegroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        if (states.contains(WidgetState.selected)) return Colors.white;
-        return AppColors.mediumGreen;
-      }),
-      dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        if (states.contains(WidgetState.selected)) {
-          return AppColors.mediumGreen;
-        }
-        return Colors.transparent;
-      }),
-      todayBorder: const BorderSide(color: AppColors.mediumGreen, width: 1),
-      confirmButtonStyle: TextButton.styleFrom(
-        foregroundColor: AppColors.mediumGreen,
-        textStyle: const TextStyle(
-          fontFamily: 'Alexandria',
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      cancelButtonStyle: TextButton.styleFrom(
-        foregroundColor: AppColors.grey,
-        textStyle: const TextStyle(
-          fontFamily: 'Alexandria',
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    ),
-  );
-}
-
-// Gaya isian untuk lembar panen dan akhiri tracking.
+// Gaya isian untuk lembar akhiri tracking.
 const TextStyle _sheetLabelStyle = TextStyle(
   fontSize: 15,
   fontWeight: FontWeight.w700,
@@ -1694,171 +1573,6 @@ InputDecoration _sheetDecoration({
       const BorderSide(color: AppColors.mediumGreen),
     ),
   );
-}
-
-class _HarvestInput {
-  final DateTime date;
-  final double? quantityKg;
-  final String? note;
-
-  const _HarvestInput({required this.date, this.quantityKg, this.note});
-}
-
-/// Lembar isian panen: tanggal, jumlah (kg), dan catatan.
-class _HarvestSheet extends StatefulWidget {
-  final DateTime firstDate;
-
-  const _HarvestSheet({required this.firstDate});
-
-  @override
-  State<_HarvestSheet> createState() => _HarvestSheetState();
-}
-
-class _HarvestSheetState extends State<_HarvestSheet> {
-  final TextEditingController _kgController = TextEditingController();
-  final TextEditingController _noteController = TextEditingController();
-  DateTime _date = DateTime.now();
-  String? _error;
-
-  @override
-  void dispose() {
-    _kgController.dispose();
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: widget.firstDate,
-      lastDate: DateTime.now(),
-      builder: (context, child) => Theme(
-        data: _datePickerTheme(context),
-        child: child!,
-      ),
-    );
-
-    if (picked != null) setState(() => _date = picked);
-  }
-
-  void _submit() {
-    final raw = _kgController.text.trim().replaceAll(',', '.');
-    double? kg;
-
-    if (raw.isNotEmpty) {
-      kg = double.tryParse(raw);
-
-      if (kg == null || kg < 0) {
-        setState(() => _error = 'Jumlah panen harus berupa angka.');
-        return;
-      }
-    }
-
-    Navigator.pop(
-      context,
-      _HarvestInput(
-        date: _date,
-        quantityKg: kg,
-        note: _noteController.text,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const inputStyle = TextStyle(color: AppColors.mediumGreen, fontSize: 14);
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 28,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            const Center(
-              child: Text(
-                'Catat Panen',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.darkGreen,
-                ),
-              ),
-            ),
-            const SizedBox(height: 28),
-            const Text('Tanggal Panen', style: _sheetLabelStyle),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: _pickDate,
-              borderRadius: BorderRadius.circular(18),
-              child: InputDecorator(
-                decoration: _sheetDecoration(iconPath: 'assets/icons/calendar.svg'),
-                child: Text(
-                  FormatUtils.date(FormatUtils.apiDate(_date)),
-                  style: inputStyle,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text('Jumlah Panen (kg)', style: _sheetLabelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _kgController,
-              cursorColor: AppColors.mediumGreen,
-              style: inputStyle,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: _sheetDecoration(
-                iconPath: 'assets/images/harvest.svg',
-                hint: 'Contoh: 2,5',
-                error: _error,
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text('Catatan (opsional)', style: _sheetLabelStyle),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _noteController,
-              cursorColor: AppColors.mediumGreen,
-              style: inputStyle,
-              maxLines: 2,
-              decoration: _sheetDecoration(
-                iconPath: 'assets/icons/pencil.svg',
-                hint: 'Tulis catatan panen',
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: ElevatedButton(
-                onPressed: _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.mediumGreen,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                child: const Text(
-                  'Simpan',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _EndInput {
@@ -1930,7 +1644,7 @@ class _EndTrackingSheetState extends State<_EndTrackingSheet> {
               ),
             ),
           ),
-          ?trailing,
+          if (trailing != null) trailing,
         ],
       ),
     );
