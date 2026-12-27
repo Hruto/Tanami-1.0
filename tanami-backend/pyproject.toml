@@ -24,6 +24,7 @@ dependencies = [
   "pyjwt[crypto]==2.11.0",
   "argon2-cffi==25.1.0",
   "httpx==0.28.1",
+  "certifi==2026.10.23",
   "boto3==1.43.118",
   "pillow==13.0.0",
   "structlog==26.1.0",

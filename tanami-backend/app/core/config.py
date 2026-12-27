@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     s3_public_base_url: str = ""
     s3_presign_ttl_seconds: int = Field(default=3600, ge=60, le=604_800)
 
-    bmkg_base_url: str = "https://api.bmkg.go.id"
+    bmkg_base_url: str = "https://www.bmkg.go.id"
     weather_cache_ttl_seconds: int = Field(default=21_600, ge=600, le=86_400)
     weather_timeout_seconds: float = Field(default=5.0, gt=0, le=30.0)
 

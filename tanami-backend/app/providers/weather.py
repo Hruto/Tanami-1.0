@@ -22,6 +22,7 @@ import httpx
 from app.core.config import Settings
 from app.core.errors import ServiceUnavailable, ValidationError
 from app.core.logging import get_logger
+from app.core.tls import public_ssl_context
 
 logger = get_logger("weather")
 
@@ -36,8 +37,8 @@ class WeatherSlot:
     weather_desc: str
     wind_speed: float | None
     wind_direction: str
-    # BMKG ``tp``: total precipitation in the slot, in mm. Optional because the
-    # archive predates it and some responses omit it.
+    # BMKG ``tp``: total precipitation in the slot, in mm. The current endpoint
+    # no longer sends it, so rules must also work from ``weather_desc``.
     precipitation_mm: float | None = None
 
 
@@ -154,6 +155,10 @@ class BmkgWeatherProvider:
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(settings.weather_timeout_seconds),
             headers={"Accept": "application/json", "User-Agent": "tanami-backend/0.1"},
+            # BMKG has moved this endpoint before and answered 301 at the old one.
+            follow_redirects=True,
+            max_redirects=3,
+            verify=public_ssl_context(),
             transport=transport,
         )
 
@@ -163,10 +168,7 @@ class BmkgWeatherProvider:
     async def fetch(self, adm4_code: str) -> WeatherForecast:
         _validate_adm4(adm4_code)
         try:
-            response = await self._client.get(
-                f"{self._base_url}/publik/prakiraan-cuaca",
-                params={"adm4": adm4_code},
-            )
+            response = await self._client.get(f"{self._base_url}/publik/cuaca/{adm4_code}")
         except httpx.HTTPError as exc:
             logger.warning("bmkg_transport_error", adm4_code=adm4_code, error=str(exc))
             raise ServiceUnavailable("Data cuaca sedang tidak tersedia.") from exc

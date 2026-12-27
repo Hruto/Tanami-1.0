@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import ssl
 from typing import Any
 
 import httpx
 import pytest
 from app.core.config import Settings
 from app.core.errors import InvalidImage, ServiceUnavailable, ValidationError
+from app.core.tls import public_ssl_context
 from app.providers.push import FcmV1PushProvider, PushOutcome
 from app.providers.vision import VisionClient
 from app.providers.weather import BmkgWeatherProvider
@@ -138,12 +140,12 @@ async def test_bmkg_provider_maps_failures_to_503() -> None:
         settings(), transport=httpx.MockTransport(lambda r: httpx.Response(500))
     )
     with pytest.raises(ServiceUnavailable):
-        await provider.fetch("31.71.03.1001")
+        await provider.fetch("31.71.01.1001")
     empty = BmkgWeatherProvider(
         settings(), transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"data": []}))
     )
     with pytest.raises(ServiceUnavailable):
-        await empty.fetch("31.71.03.1001")
+        await empty.fetch("31.71.01.1001")
 
 
 async def test_vision_names_a_commodity_without_a_model() -> None:
@@ -160,3 +162,89 @@ async def test_vision_names_a_commodity_without_a_model() -> None:
             client_uuid="u",
             commodity_code="citrus",
         )
+
+
+def fcm_reply(status: int, error: dict[str, Any]) -> FcmV1PushProvider:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "tok", "expires_in": 3600})
+        return httpx.Response(status, json={"error": error})
+
+    return FcmV1PushProvider(credentials(), transport=httpx.MockTransport(handler))
+
+
+FCM_INVALID = {
+    "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError",
+    "errorCode": "INVALID_ARGUMENT",
+}
+BAD_FIELD = {
+    "@type": "type.googleapis.com/google.rpc.BadRequest",
+    "fieldViolations": [{"field": "message.data[0].value", "description": "Invalid value"}],
+}
+
+
+@pytest.mark.parametrize(
+    ("status", "details", "expected"),
+    [
+        (400, [FCM_INVALID], PushOutcome.INVALID_TOKEN),
+        # Our payload is at fault: the device must survive.
+        (400, [BAD_FIELD], PushOutcome.FAILED),
+        (400, [FCM_INVALID, BAD_FIELD], PushOutcome.FAILED),
+        # Credentials of another Firebase project: every device would be wiped.
+        (403, [{"errorCode": "SENDER_ID_MISMATCH"}], PushOutcome.FAILED),
+        (404, [], PushOutcome.FAILED),
+    ],
+)
+async def test_fcm_v1_only_drops_tokens_fcm_calls_dead(
+    status: int, details: list[dict[str, Any]], expected: PushOutcome
+) -> None:
+    provider = fcm_reply(status, {"status": "INVALID_ARGUMENT", "details": details})
+    assert await provider.send(token="t", data={}) is expected
+
+
+def bmkg_live_shape() -> dict[str, Any]:
+    """Trimmed copy of a real reply (2026-12-27): no ``tp`` field any more."""
+    slot = {
+        "datetime": "2026-12-28T00:00:00Z",
+        "t": 27,
+        "tcc": 100,
+        "weather": 61,
+        "weather_desc": "Hujan Ringan",
+        "wd": "SW",
+        "ws": 6.1,
+        "hu": 88,
+        "local_datetime": "2026-12-28 07:00:00",
+    }
+    return {"lokasi": {"adm4": "31.71.01.1001"}, "data": [{"lokasi": {}, "cuaca": [[slot]]}]}
+
+
+async def test_bmkg_provider_reads_the_current_endpoint() -> None:
+    urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        urls.append(str(request.url))
+        return httpx.Response(200, json=bmkg_live_shape())
+
+    provider = BmkgWeatherProvider(settings(), transport=httpx.MockTransport(handler))
+    forecast = await provider.fetch("31.71.01.1001")
+    assert urls == ["https://www.bmkg.go.id/publik/cuaca/31.71.01.1001"]
+    slot = forecast.days[0].slots[0]
+    assert (slot.temperature_c, slot.weather_desc) == (27.0, "Hujan Ringan")
+    assert slot.precipitation_mm is None
+
+
+async def test_bmkg_provider_follows_a_moved_endpoint() -> None:
+    """BMKG answered 301 at the old address and every forecast failed."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/publik/cuaca/"):
+            return httpx.Response(301, headers={"Location": "https://www.bmkg.go.id/baru"})
+        return httpx.Response(200, json=bmkg_live_shape())
+
+    provider = BmkgWeatherProvider(settings(), transport=httpx.MockTransport(handler))
+    assert (await provider.fetch("31.71.01.1001")).days
+
+
+def test_public_tls_context_keeps_verification_on() -> None:
+    context = public_ssl_context()
+    assert context.verify_mode is ssl.CERT_REQUIRED and context.check_hostname is True

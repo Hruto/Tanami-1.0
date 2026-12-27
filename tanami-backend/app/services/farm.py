@@ -11,7 +11,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.errors import NotFound, ValidationError
+from app.core.errors import NotFound, ServiceUnavailable, ValidationError
 from app.domain import (
     COMMODITY_LABELS_V2,
     DEFAULT_MATERIAL,
@@ -1068,12 +1068,19 @@ class PlantService:
     ) -> IrrigationAdviceOut:
         """Cuaca dipakai bila prakiraan BMKG tersedia."""
         plant = await self.get_active_plant(user_id, plant_id)
+        forecast = None
         if weather is not None:
-            forecast = await weather.for_farm(user_id, plant.farm_id)
+            try:
+                forecast = await weather.for_farm(user_id, plant.farm_id)
+            except ServiceUnavailable:
+                forecast = None  # BMKG down and nothing archived: keep the schedule.
+        if forecast is not None:
             slots = [slot for day in forecast.days for slot in day.slots]
             rain = sum(slot.precipitation_mm or 0 for slot in slots)
             temps = [slot.temperature_c for slot in slots if slot.temperature_c is not None]
-            if rain > 5:
+            # Without ``tp`` in the feed, nine forecast hours of rain count as wet.
+            rainy_slots = sum("hujan" in slot.weather_desc.lower() for slot in slots)
+            if rain > 5 or rainy_slots >= 3:
                 recommended, note = (
                     IrrigationSchedule.WEEKLY,
                     "Curah hujan tinggi: kurangi siraman.",

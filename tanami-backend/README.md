@@ -20,7 +20,7 @@ The generated OpenAPI lives in `contracts/openapi.json`; the frontend generates 
 | Auth | JWT (HS256) access tokens + rotating opaque refresh tokens in Redis, Argon2id |
 | Storage | S3-compatible (R2/MinIO) or in-memory for local/tests |
 | Push | FCM HTTP v1 (service account) |
-| Weather | BMKG `api.bmkg.go.id`, cached 6 h, archived in `weather_snapshots` |
+| Weather | BMKG `www.bmkg.go.id/publik/cuaca/{adm4}`, cached 6 h, archived in `weather_snapshots` |
 | Jobs | APScheduler, single instance (`TANAMI_JOBS_ENABLED`) |
 | Observability | structlog JSON with `request_id`, Prometheus `/metrics` |
 
@@ -101,12 +101,14 @@ Behaviour worth knowing:
 | `generate_reminders` | 06:15, 18:15 | `fungal_risk`, `harvest_soon`, `heavy_rain_harvest`, `heat_stress` |
 | `care_reminders` | 06:30 | `watering` (irrigation schedule), `photo` (user period), `monitoring` (no activity) for active tracked plants |
 | `scan_followup` | 07:00 | Sick/at-risk plants not rescanned for 5 days |
-| `dispatch_pushes` | hourly :05 | Pushes deferred by quiet hours |
+| `dispatch_pushes` | hourly :05 | Pushes deferred by quiet hours, or not accepted by FCM (retried for 24 h) |
 | `expire_reminders` | 00:15 | `valid_until` passed -> `dismissed` |
 | `decay_health` | 00:30 | No leaf scan for 14 days -> `unknown` |
 | `purge_accounts` | 03:00 | Accounts deleted 30+ days ago: photos and rows removed |
 
 Delivery rules (design 12.4): dedupe per type/plant/local day, quiet hours from the user settings (high priority still goes), max 3 pushes per user per local day, per-type opt-out, invalid FCM tokens are deleted.
+
+To check Firebase end to end, set `TANAMI_FCM_CREDENTIALS_FILE` (keep the key file outside the repository) and run `python scripts/send_test_push.py <fcm-token>`. Without credentials pushes are only logged.
 
 ## Configuration
 

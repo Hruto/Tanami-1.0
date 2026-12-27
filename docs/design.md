@@ -660,7 +660,7 @@ Potongan `GET /plants/{id}` (tanaman aktif):
   "open_episode_count": 1,
   "irrigation_schedule": "every_3_5_days", "last_watered_at": "2026-11-06T23:10:00Z",
   "next_watering_on": "2026-11-10", "cover_photo_url": "https://...",
-  "farm_name": "Kebun Belakang", "adm4_code": "31.71.03.1001", "village": "Gambir",
+  "farm_name": "Kebun Belakang", "adm4_code": "31.71.01.1001", "village": "Gambir",
   "status": "active", "ended_at": null, "end_reason": null, "outcome": null
 } }
 ```
@@ -968,7 +968,7 @@ Dihitung harian (06:30 WIB) untuk setiap tanaman **aktif** milik akun aktif. Tan
 **Scan ulang** bersifat **manual**: pengguna menekan "Scan daun tanaman ini"; tidak ada pemeriksaan otomatis.
 
 ### 12.2 Cuaca BMKG dan reminder cuaca (tambahan)
-- Sumber: **BMKG Prakiraan Cuaca Terbuka** per kelurahan, 3 hari, per 3 jam (`t`, `hu`, `weather_desc`, `ws`, `wd`, `tp`). Hanya backend yang memanggil BMKG, dengan jeda agar di bawah 60 permintaan/menit/IP.
+- Sumber: **BMKG Prakiraan Cuaca Terbuka** per kelurahan, 3 hari, per 3 jam (`t`, `hu`, `weather_desc`, `ws`, `wd`). Alamat: `https://www.bmkg.go.id/publik/cuaca/{adm4}`. Sejak Des 2026 `tp` (curah hujan) tidak lagi dikirim, jadi aturan hujan bertumpu pada `weather_desc`. Hanya backend yang memanggil BMKG, dengan jeda agar di bawah 60 permintaan/menit/IP.
 - Cache 6 jam; setiap pengambilan diarsipkan di `weather_snapshots`; bila BMKG gagal, data terakhir ditampilkan dengan `is_stale: true`.
 - Aturan [USULAN, ambang divalidasi ahli agronomi]:
 
@@ -987,7 +987,7 @@ Dihitung harian (06:30 WIB) untuk setiap tanaman **aktif** milik akun aktif. Tan
 - **Jam tenang:** default 21:00-05:00 waktu lokal, dapat diubah pengguna; `high` tetap dikirim, `normal`/`low` **ditunda** dan dikirim job per jam setelah jam tenang.
 - **Batas:** maksimal 3 push per pengguna per hari lokal; sisanya tetap muncul di daftar tanpa push.
 - **Kedaluwarsa:** setelah `valid_until`, pengingat menjadi `dismissed` dan tidak di-push lagi.
-- Pengguna dapat mematikan tiap jenis pengingat; token FCM yang tidak valid dihapus otomatis.
+- Pengguna dapat mematikan tiap jenis pengingat; token FCM yang tidak valid dihapus otomatis. Push yang gagal karena FCM atau jaringan mati dicoba lagi tiap jam, paling lama 24 jam.
 
 ### 12.5 Penting
 Rule engine (pengingat, perkiraan panen, keterlambatan) adalah **kode aturan terstruktur di backend**, bukan model ML. Ambang dan angka profil ada di konfigurasi/tabel sehingga bisa disetel tanpa mengubah kode.
@@ -1416,7 +1416,7 @@ Kode sudah selaras dengan design v2 (tiga komoditas). Rincian pekerjaan per tim:
 
 | Tim | Pekerjaan |
 |---|---|
-| **Backend** | Migrasi `0001`–`0011`: `0005` (crop_profiles, disease_episodes, plants v2, hapus detection_plants), `0006` (nursery_started_at, irrigation_changes, quality; `placement` dihapus di `0010`), `0007` (default `scans.commodity_code` → `mango`), `0008` (`users.avatar_key`), `0009` (komoditas ketiga `strawberry` → `tomato`, `runner` dihapus), `0010` (hapus `placement` dari `farms`/`plants`), `0011` (hapus `harvest_records.success_pct`). Endpoint 10.5/10.6/10.8/10.10; hapus `/detection-plants*`; `PATCH /users/me` menangani profil + password; `POST`/`DELETE /users/me/avatar` menangani foto. Perbarui `contracts/openapi.json` dan tes kontrak. |
+| **Backend** | Migrasi `0001`–`0012`: `0005` (crop_profiles, disease_episodes, plants v2, hapus detection_plants), `0006` (nursery_started_at, irrigation_changes, quality; `placement` dihapus di `0010`), `0007` (default `scans.commodity_code` → `mango`), `0008` (`users.avatar_key`), `0009` (komoditas ketiga `strawberry` → `tomato`, `runner` dihapus), `0010` (hapus `placement` dari `farms`/`plants`), `0011` (hapus `harvest_records.success_pct`). Endpoint 10.5/10.6/10.8/10.10; hapus `/detection-plants*`; `PATCH /users/me` menangani profil + password; `POST`/`DELETE /users/me/avatar` menangani foto. Perbarui `contracts/openapi.json` dan tes kontrak. |
 | **Vision/ML** | `POST /v1/predict` menerima `commodity_code` (default `mango`); manifest model per jenis; kelas 11.5; `invalid_reason`. Service berjalan di port 8001, stateless tanpa database; model aktif + shadow dimuat lewat `ModelRegistry`, reload via `POST /v1/models/reload`. Model cabai dan ripeness dipensiunkan: **SELESAI**. Rencana berikutnya mengikuti draft 2 (bagian 19): `00_audit` untuk tomat/padi/jagung/apel, `taxonomy.yaml`, tiga lapis tolak, kontrak output baru—**belum diimplementasikan**, menunggu keputusan terbuka 19-22. |
 | **Frontend (`mobile/`, Flutter)** | Navigasi 5 tab baru (bagian 4); layar S06, S07, S10-S18; Kartu Perkiraan Panen, Timeline Fase, Kartu Konfirmasi Penyakit, Lencana Status Akhir, filter Riwayat Scan; hapus layar Daftar/History Deteksi; antrean offline untuk catatan panen. Saat ini baru auth (welcome/login/register). |
 | **Admin (`tanami-admin`)** | Ringkasan dengan status akhir dan statistik per jenis; Basis penyakit dengan filter jenis dan `harvest_delay_days`; layar Profil tanaman; `allowed_labels` per jenis di Tinjauan deteksi. |

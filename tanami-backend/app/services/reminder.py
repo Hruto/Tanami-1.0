@@ -413,6 +413,10 @@ class DeliveryPrefs:
         )
 
 
+# How long the hourly dispatcher keeps retrying a push FCM did not accept.
+PUSH_RETRY_WINDOW = timedelta(hours=24)
+
+
 def _hour(value: object, default: int) -> int:
     if isinstance(value, int) and 0 <= value <= 23:
         return value
@@ -637,6 +641,7 @@ class ReminderService:
                 "deeplink": f"tanami://reminders/{reminder.id}",
             }
             delivered = False
+            retryable = False
             for device in devices:
                 outcome = await self.push.send(token=device.fcm_token, data=payload)
                 if outcome is PushOutcome.SENT:
@@ -645,7 +650,15 @@ class ReminderService:
                 elif outcome is PushOutcome.INVALID_TOKEN:
                     # The app was uninstalled or the token rotated.
                     await self.session.execute(delete(Device).where(Device.id == device.id))
-            reminder.push_state = PushState.SENT.value if delivered else PushState.FAILED.value
+                else:
+                    retryable = True
+            if delivered:
+                reminder.push_state = PushState.SENT.value
+            elif retryable and moment - reminder.created_at < PUSH_RETRY_WINDOW:
+                # FCM or the network was down: stay pending for the next run.
+                continue
+            else:
+                reminder.push_state = PushState.FAILED.value
             reminder.sent_at = moment if delivered else None
             # Make the cap count this push before the next reminder is decided.
             await self.session.flush()

@@ -115,6 +115,10 @@ final res = await req.send();
    tanggal pembibitan; kalau kosong, disamakan backend.
 3. `age_days` dihitung dari `nursery_started_at`, bukan `planted_at`.
 4. Cuaca BMKG dipakai bila prakiraan tersedia; `weather_used` bernilai `true` saat prakiraan dipakai.
+   Bila BMKG mati dan tidak ada arsip, `irrigation-advice` tetap `200` dengan `weather_used: false`.
+   BMKG tidak lagi mengirim curah hujan, jadi `tp` bisa selalu `null`; pakai `weather_desc`.
+   **Diubah 27 Des 2026:** kode `adm4` desa di data awal dikoreksi (migrasi `0012`). Ambil kode
+   dari `/regions/search`, jangan ditulis tetap di aplikasi.
 5. `quality` dipilih pengguna lewat dropdown dan **wajib** saat mencatat panen (`gagal`,
    `kurang_optimal`, `normal`, `panen_raya`); `quantity_kg` dan `note` opsional.
    **Diubah 26 Des 2026:** kategori tidak lagi diturunkan dari kg, dan `success_pct` dihapus

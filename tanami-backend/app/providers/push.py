@@ -26,12 +26,12 @@ import jwt
 from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.metrics import PUSHES_SENT
+from app.core.tls import public_ssl_context
 
 logger = get_logger("push")
 
 _FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 _DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token"  # noqa: S105 - a URL
-_INVALID_TOKEN_CODES = frozenset({"UNREGISTERED", "INVALID_ARGUMENT", "SENDER_ID_MISMATCH"})
 
 
 class PushOutcome(StrEnum):
@@ -78,7 +78,9 @@ class FcmV1PushProvider:
         self._client_email = str(credentials["client_email"])
         self._private_key = str(credentials["private_key"])
         self._token_uri = str(credentials.get("token_uri") or _DEFAULT_TOKEN_URI)
-        self._client = httpx.AsyncClient(timeout=httpx.Timeout(5.0), transport=transport)
+        self._client = httpx.AsyncClient(
+            timeout=httpx.Timeout(5.0), verify=public_ssl_context(), transport=transport
+        )
         self._access_token: str | None = None
         self._expires_at = 0.0
         self._lock = asyncio.Lock()
@@ -147,23 +149,40 @@ class FcmV1PushProvider:
             PUSHES_SENT.labels(result="invalid_token").inc()
             return PushOutcome.INVALID_TOKEN
 
-        logger.warning("push_status", status=response.status_code)
+        logger.warning(
+            "push_status", status=response.status_code, codes=sorted(_error_codes(response))
+        )
         PUSHES_SENT.labels(result="error").inc()
         return PushOutcome.FAILED
 
 
-def _is_invalid_token(response: httpx.Response) -> bool:
-    if response.status_code not in {400, 404}:
-        return False
+def _error_details(response: httpx.Response) -> list[dict[str, Any]]:
     try:
-        error = response.json().get("error", {})
-    except ValueError:
-        return False
-    codes = {str(error.get("status", ""))}
-    for detail in error.get("details", []) or []:
-        if isinstance(detail, dict) and detail.get("errorCode"):
-            codes.add(str(detail["errorCode"]))
-    return bool(codes & _INVALID_TOKEN_CODES)
+        details = response.json()["error"]["details"]
+    except (ValueError, KeyError, TypeError):
+        return []
+    return [item for item in details if isinstance(item, dict)] if isinstance(details, list) else []
+
+
+def _error_codes(response: httpx.Response) -> set[str]:
+    """FCM's own codes (``FcmError``), not the generic ``error.status``."""
+    return {str(item["errorCode"]) for item in _error_details(response) if item.get("errorCode")}
+
+
+def _is_invalid_token(response: httpx.Response) -> bool:
+    """Whether FCM says this token is dead, so its device row can be deleted.
+
+    ``INVALID_ARGUMENT`` also covers a malformed payload, which FCM marks with a
+    ``BadRequest`` detail; deleting on that would wipe healthy devices.
+    ``SENDER_ID_MISMATCH`` (403) means our credentials belong to another Firebase
+    project: a configuration error, not a dead token.
+    """
+    codes = _error_codes(response)
+    if response.status_code == 404:
+        return "UNREGISTERED" in codes
+    if response.status_code == 400 and "INVALID_ARGUMENT" in codes:
+        return not any("fieldViolations" in item for item in _error_details(response))
+    return False
 
 
 def load_fcm_credentials(settings: Settings) -> dict[str, Any] | None:

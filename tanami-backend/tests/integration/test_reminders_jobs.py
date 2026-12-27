@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+import pytest
 from app.core.state import AppState
 from app.jobs.scheduler import (
     run_account_purge,
@@ -15,10 +16,11 @@ from app.jobs.scheduler import (
     run_scan_followup,
     run_weather_refresh,
 )
-from app.providers.push import LogPushProvider
+from app.providers.push import LogPushProvider, PushOutcome
 from app.providers.storage import MemoryStorage
 from app.providers.weather import WeatherDay
 from httpx import AsyncClient
+from sqlalchemy import text
 
 from tests.helpers import (
     FakeWeather,
@@ -202,3 +204,66 @@ async def test_deleted_account_is_purged_with_photos(client: AsyncClient, state:
 
         assert (await session.execute(select(func.count(User.id)))).scalar_one() == 0
         assert (await session.execute(select(func.count(Farm.id)))).scalar_one() == 0
+
+
+async def test_push_is_retried_after_an_fcm_outage(
+    client: AsyncClient,
+    weather: FakeWeather,
+    state: AppState,
+    push: LogPushProvider,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def down(**_: Any) -> PushOutcome:
+        return PushOutcome.FAILED
+
+    humid_three_days(weather)
+    headers, _, _ = await farmer(client)
+    now = datetime.now(UTC).replace(hour=3)  # 10:00 WIB
+    with monkeypatch.context() as patch:
+        patch.setattr(push, "send", down)
+        assert (await run_reminder_generation(state, now=now))["pushed"] == 0
+    assert (await reminders(client, headers))[0]["sent_at"] is None
+
+    assert await run_push_dispatch(state, now=now + timedelta(hours=1)) == 1
+    assert (await reminders(client, headers))[0]["sent_at"] is not None
+    assert await run_push_dispatch(state, now=now + timedelta(hours=2)) == 0
+
+
+async def test_push_retry_gives_up_after_a_day(
+    client: AsyncClient,
+    weather: FakeWeather,
+    state: AppState,
+    push: LogPushProvider,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def down(**_: Any) -> PushOutcome:
+        return PushOutcome.FAILED
+
+    humid_three_days(weather)
+    await farmer(client)
+    now = datetime.now(UTC).replace(hour=3)
+    with monkeypatch.context() as patch:
+        patch.setattr(push, "send", down)
+        await run_reminder_generation(state, now=now)
+        await run_push_dispatch(state, now=now + timedelta(hours=46))
+    assert await run_push_dispatch(state, now=now + timedelta(hours=47)) == 0
+
+
+async def test_irrigation_advice_without_rain_amounts_or_weather(
+    client: AsyncClient, weather: FakeWeather, state: AppState
+) -> None:
+    humid_three_days(weather)  # "Hujan Ringan" in every slot, no amounts
+    headers, farm, plant = await farmer(client)
+    code = farm["adm4_code"]
+    url = f"/api/v1/plants/{plant['id']}/irrigation-advice"
+    wet = (await client.get(url, headers=headers)).json()["data"]
+    assert wet["recommended"] == "weekly" and wet["weather_used"] is True
+
+    await state.redis.delete(f"weather:{code}", f"weather:{code}:last")
+    async with state.session_factory() as db:
+        await db.execute(text("DELETE FROM weather_snapshots"))
+        await db.commit()
+    weather.fail = True
+    offline = await client.get(url, headers=headers)
+    assert offline.status_code == 200, offline.text
+    assert offline.json()["data"]["weather_used"] is False
