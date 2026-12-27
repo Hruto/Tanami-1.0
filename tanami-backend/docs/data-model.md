@@ -495,5 +495,6 @@ erDiagram
 | `0009` | `0009_tomato_commodity.py` | Ganti komoditas ketiga dari stroberi ke tomat. |
 | `0010` | `0010_remove_placement.py` | Hapus `farms.placement` dan `plants.placement` beserta CHECK/index; konsep indoor/outdoor tidak dipakai lagi. |
 | `0011` | `0011_drop_harvest_success_pct.py` | Hapus `harvest_records.success_pct`; kualitas panen dipilih pengguna, tidak dihitung dari kg. |
+| `0012` | `0012_fix_region_codes.py` | Perbaiki 32 kode `adm4` di data awal `regions` dan pindahkan kebun yang memakainya. |
 
-Migrasi `0001`–`0006` adalah riwayat; jangan menghapus kolom warisan yang masih dipakai uji migrasi. `0007` hanya mengubah default, bukan data. `0008` hanya menambah kolom nullable. `0010` adalah penghapusan yang disengaja; downgrade menambahkan kolom kembali dengan default `outdoor`. `0011` juga penghapusan yang disengaja; downgrade menambahkan kolom kosong.
+Migrasi `0001`–`0006` adalah riwayat; jangan menghapus kolom warisan yang masih dipakai uji migrasi. `0007` hanya mengubah default, bukan data. `0008` hanya menambah kolom nullable. `0010` adalah penghapusan yang disengaja; downgrade menambahkan kolom kembali dengan default `outdoor`. `0011` juga penghapusan yang disengaja; downgrade menambahkan kolom kosong. `0012` hanya mengoreksi data; downgrade tidak mengembalikan kode yang salah.

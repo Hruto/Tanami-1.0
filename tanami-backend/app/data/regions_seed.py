@@ -2,9 +2,10 @@
 
 The production table is loaded from the official code list; this seed exists so
 a fresh database can create a farm, resolve coordinates and search a village
-without an offline import step. Every row is a real kelurahan/desa with its
-``adm4`` code, so nothing here is fabricated and swapping in the full list is a
-data change, not a schema change.
+without an offline import step. Codes follow Kepmendagri 300.2.2-2430/2025 and
+each one was checked against the BMKG forecast API on 2026-12-27: name and
+coordinates are the ones BMKG returns for that code. A wrong code is silent (the
+farm simply shows another village's weather), so check new rows the same way.
 """
 
 from __future__ import annotations
@@ -28,169 +29,181 @@ class RegionSeed:
 REGIONS: tuple[RegionSeed, ...] = (
     # DKI Jakarta
     RegionSeed(
-        "31.71.03.1001",
+        "31.71.01.1001",
         "Gambir",
         "Gambir",
         "Kota Adm. Jakarta Pusat",
         "DKI Jakarta",
-        -6.1761,
-        106.8271,
+        -6.1764,
+        106.8267,
     ),
     RegionSeed(
-        "31.71.03.1002",
+        "31.71.01.1002",
         "Cideng",
         "Gambir",
         "Kota Adm. Jakarta Pusat",
         "DKI Jakarta",
-        -6.1701,
-        106.8137,
+        -6.173,
+        106.8083,
     ),
-    # Jawa Barat - Bandung and the vegetable-growing highlands
+    # Jawa Barat
     RegionSeed(
-        "32.73.05.1001", "Citarum", "Bandung Wetan", "Kota Bandung", "Jawa Barat", -6.9083, 107.6213
-    ),
-    RegionSeed(
-        "32.73.11.1001", "Cibadak", "Astanaanyar", "Kota Bandung", "Jawa Barat", -6.9277, 107.6047
+        "32.73.09.1003", "Citarum", "Bandung Wetan", "Kota Bandung", "Jawa Barat", -6.9044, 107.6164
     ),
     RegionSeed(
-        "32.04.06.2001", "Cikawao", "Pacet", "Kab. Bandung", "Jawa Barat", -6.9537, 107.6889
+        "32.73.10.1005", "Cibadak", "Astanaanyar", "Kota Bandung", "Jawa Barat", -6.9232, 107.5959
     ),
     RegionSeed(
-        "32.05.02.2001", "Cisompet", "Cisompet", "Kab. Garut", "Jawa Barat", -7.5946, 107.8147
+        "32.04.30.2007", "Cikawao", "Pacet", "Kab. Bandung", "Jawa Barat", -7.1258, 107.7386
     ),
     RegionSeed(
-        "32.05.17.2001", "Sukamantri", "Cikajang", "Kab. Garut", "Jawa Barat", -7.4083, 107.7500
+        "32.05.28.2001", "Cisompet", "Cisompet", "Kab. Garut", "Jawa Barat", -7.5488, 107.8146
     ),
     RegionSeed(
-        "32.16.07.2001", "Cibarusah", "Cibarusah", "Kab. Bekasi", "Jawa Barat", -6.4641, 107.1200
+        "32.05.22.2001", "Cikajang", "Cikajang", "Kab. Garut", "Jawa Barat", -7.3611, 107.8066
+    ),
+    RegionSeed(
+        "32.16.22.2005",
+        "Cibarusah Kota",
+        "Cibarusah",
+        "Kab. Bekasi",
+        "Jawa Barat",
+        -6.4343,
+        107.081,
     ),
     # Jawa Tengah
     RegionSeed(
-        "33.74.05.1001",
-        "Pendrikan Kidul",
+        "33.74.01.1014",
+        "Pindrikan Kidul",
         "Semarang Tengah",
         "Kota Semarang",
         "Jawa Tengah",
-        -6.9788,
-        110.4211,
+        -6.9808,
+        110.4075,
     ),
     RegionSeed(
-        "33.08.02.2001", "Grabag", "Grabag", "Kab. Magelang", "Jawa Tengah", -7.4344, 110.2286
+        "33.08.18.2001", "Grabag", "Grabag", "Kab. Magelang", "Jawa Tengah", -7.3681, 110.3186
     ),
-    RegionSeed(
-        "33.09.02.2001", "Cepogo", "Cepogo", "Kab. Boyolali", "Jawa Tengah", -7.5239, 110.5211
-    ),
+    RegionSeed("33.09.03.2013", "Cepogo", "Cepogo", "Kab. Boyolali", "Jawa Tengah", -7.5, 110.5163),
     # DI Yogyakarta
     RegionSeed(
-        "34.71.02.1001",
-        "Malioboro",
-        "Gondokusuman",
+        "34.71.05.1001",
+        "Sosromenduran",
+        "Gedongtengen",
         "Kota Yogyakarta",
         "DI Yogyakarta",
-        -7.7920,
-        110.3652,
+        -7.7917,
+        110.3637,
     ),
     RegionSeed(
-        "34.04.02.2001", "Pakem", "Pakem", "Kab. Sleman", "DI Yogyakarta", -7.6378, 110.4095
+        "34.04.16.2004", "Pakembinangun", "Pakem", "Kab. Sleman", "DI Yogyakarta", -7.659, 110.4235
     ),
     RegionSeed(
-        "34.02.05.2001", "Srandakan", "Srandakan", "Kab. Bantul", "DI Yogyakarta", -7.9300, 110.2300
+        "34.02.01.2002", "Trimurti", "Srandakan", "Kab. Bantul", "DI Yogyakarta", -7.9389, 110.254
     ),
     # Jawa Timur
     RegionSeed(
-        "35.73.01.1001", "Kiduldalem", "Klojen", "Kota Malang", "Jawa Timur", -7.9882, 112.6330
+        "35.73.02.1004", "Kiduldalem", "Klojen", "Kota Malang", "Jawa Timur", -7.9805, 112.6343
     ),
-    RegionSeed("35.07.02.2001", "Dampit", "Dampit", "Kab. Malang", "Jawa Timur", -8.2121, 112.7490),
-    RegionSeed("35.25.03.2001", "Bungah", "Bungah", "Kab. Gresik", "Jawa Timur", -7.0461, 112.5687),
+    RegionSeed("35.07.05.1007", "Dampit", "Dampit", "Kab. Malang", "Jawa Timur", -8.2092, 112.7664),
+    RegionSeed("35.25.12.2012", "Bungah", "Bungah", "Kab. Gresik", "Jawa Timur", -7.0511, 112.571),
     # Bali
     RegionSeed(
-        "51.71.01.1001", "Dauh Puri", "Denpasar Barat", "Kota Denpasar", "Bali", -8.6583, 115.2107
+        "51.71.03.1005", "Dauh Puri", "Denpasar Barat", "Kota Denpasar", "Bali", -8.6648, 115.217
     ),
-    RegionSeed("51.02.02.2001", "Canggu", "Kuta Utara", "Kab. Badung", "Bali", -8.6478, 115.1385),
-    RegionSeed("51.03.01.2001", "Bedulu", "Blahbatuh", "Kab. Gianyar", "Bali", -8.5356, 115.2903),
+    RegionSeed("51.03.06.2005", "Canggu", "Kuta Utara", "Kab. Badung", "Bali", -8.6404, 115.1421),
+    RegionSeed("51.04.02.2007", "Bedulu", "Blahbatuh", "Kab. Gianyar", "Bali", -8.5286, 115.2978),
     # Sumatera Utara
     RegionSeed(
-        "12.71.01.1001", "Kesawan", "Medan Barat", "Kota Medan", "Sumatera Utara", 3.5915, 98.6738
+        "12.71.05.1001", "Kesawan", "Medan Barat", "Kota Medan", "Sumatera Utara", 3.5928, 98.6762
     ),
     RegionSeed(
-        "12.05.07.2001", "Berastagi", "Berastagi", "Kab. Karo", "Sumatera Utara", 3.1945, 98.5071
+        "12.06.02.1008", "Gundaling I", "Berastagi", "Kab. Karo", "Sumatera Utara", 3.1966, 98.5065
     ),
     # Sumatera Barat
     RegionSeed(
-        "13.71.01.1001",
+        "13.71.03.1008",
         "Belakang Tangsi",
         "Padang Barat",
         "Kota Padang",
         "Sumatera Barat",
-        -0.9520,
-        100.3560,
+        -0.9556,
+        100.3557,
     ),
-    RegionSeed("13.05.02.2001", "Baso", "Baso", "Kab. Agam", "Sumatera Barat", -0.2644, 100.4021),
+    RegionSeed(
+        "13.06.08.2002", "Tabek Panjang", "Baso", "Kab. Agam", "Sumatera Barat", -0.2699, 100.467
+    ),
     # Sumatera Selatan
     RegionSeed(
-        "16.71.01.1001",
-        "Ilir Timur",
-        "Ilir Timur",
+        "16.71.05.1001",
+        "Delapan-belas Ilir",
+        "Ilir Timur Satu",
         "Kota Palembang",
         "Sumatera Selatan",
-        -2.9900,
-        104.7560,
+        -2.9852,
+        104.7591,
     ),
     RegionSeed(
-        "16.07.02.2001",
-        "Kayu Agung",
+        "16.02.05.1002",
+        "Kayuagung",
         "Kayu Agung",
         "Kab. Ogan Komering Ilir",
         "Sumatera Selatan",
-        -3.3922,
-        104.8339,
+        -3.375,
+        104.8457,
     ),
     # Lampung
     RegionSeed(
-        "18.71.01.1001",
-        "Tanjung Karang",
-        "Tanjung Karang Pusat",
+        "18.71.17.1003",
+        "Tanjungkarang",
+        "Enggal",
         "Kota Bandar Lampung",
         "Lampung",
-        -5.4300,
-        105.2600,
+        -5.4131,
+        105.258,
     ),
     # Sulawesi Selatan
     RegionSeed(
-        "73.71.01.1001",
-        "Bara-baraya",
+        "73.71.03.1002",
+        "Bara Baraya",
         "Makassar",
         "Kota Makassar",
         "Sulawesi Selatan",
-        -5.1477,
-        119.4114,
+        -5.144,
+        119.4288,
     ),
     RegionSeed(
-        "73.06.02.2001", "Cikoro", "Malakaji", "Kab. Gowa", "Sulawesi Selatan", -5.4439, 119.7353
+        "73.06.03.1002", "Cikoro", "Tompobulu", "Kab. Gowa", "Sulawesi Selatan", -5.4047, 119.8957
     ),
     # Sulawesi Utara
     RegionSeed(
-        "71.71.01.1001", "Tumumpa", "Wenang", "Kota Manado", "Sulawesi Utara", 1.4845, 124.8421
+        "71.71.02.1003",
+        "Tumumpa Satu",
+        "Tuminting",
+        "Kota Manado",
+        "Sulawesi Utara",
+        1.5213,
+        124.8483,
     ),
     # Kalimantan Selatan
     RegionSeed(
-        "63.71.01.1001",
-        "Kertak Baru",
+        "63.71.05.1001",
+        "Kertak Baru Ilir",
         "Banjarmasin Tengah",
         "Kota Banjarmasin",
         "Kalimantan Selatan",
-        -3.3216,
-        114.5940,
+        -3.326,
+        114.5896,
     ),
     # Nusa Tenggara Barat
     RegionSeed(
-        "52.71.01.1001",
+        "52.71.05.1001",
         "Mataram Barat",
         "Selaparang",
         "Kota Mataram",
         "Nusa Tenggara Barat",
-        -8.5833,
-        116.1167,
+        -8.5838,
+        116.1048,
     ),
 )
 

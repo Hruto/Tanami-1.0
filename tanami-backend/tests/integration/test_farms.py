@@ -167,7 +167,7 @@ async def test_harvests_are_repeatable_until_tracking_ends(client: AsyncClient) 
 async def test_region_search_and_resolve(client: AsyncClient) -> None:
     found = await client.get("/api/v1/regions/search?q=gambir")
     assert found.status_code == 200
-    assert any(row["adm4_code"] == "31.71.03.1001" for row in found.json()["data"])
+    assert any(row["adm4_code"] == "31.71.01.1001" for row in found.json()["data"])
     nearest = await client.get("/api/v1/regions/resolve?lat=-6.1761&lon=106.8271")
-    assert nearest.json()["data"]["adm4_code"] == "31.71.03.1001"
+    assert nearest.json()["data"]["adm4_code"] == "31.71.01.1001"
     assert (await client.get("/api/v1/regions/search?q=a")).status_code == 400

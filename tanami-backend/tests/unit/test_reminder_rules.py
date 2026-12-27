@@ -44,7 +44,7 @@ def slots(
 
 def forecast(*days: list[WeatherSlot]) -> WeatherForecast:
     return WeatherForecast(
-        adm4_code="31.71.03.1001",
+        adm4_code="31.71.01.1001",
         source="bmkg",
         fetched_at=NOW,
         days=[WeatherDay(date=day[0].local_datetime[:10], slots=day) for day in days],

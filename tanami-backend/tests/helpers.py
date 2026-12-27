@@ -174,7 +174,7 @@ def hourly_slots(
 
 
 def forecast(
-    adm4_code: str = "31.71.03.1001",
+    adm4_code: str = "31.71.01.1001",
     *,
     days: list[WeatherDay] | None = None,
     fetched_at: datetime | None = None,
@@ -201,7 +201,7 @@ class FakeWeather:
     fail: bool = False
 
     @staticmethod
-    def with_defaults(adm4_code: str = "31.71.03.1001") -> FakeWeather:
+    def with_defaults(adm4_code: str = "31.71.01.1001") -> FakeWeather:
         return FakeWeather(default=forecast(adm4_code))
 
     async def fetch(self, adm4_code: str) -> WeatherForecast:
@@ -272,7 +272,7 @@ async def registered_client(client: Any, **overrides: Any) -> tuple[Any, dict[st
 
 FARM_PAYLOAD = {
     "name": "Kebun Belakang",
-    "adm4_code": "31.71.03.1001",  # Gambir, in the seed
+    "adm4_code": "31.71.01.1001",  # Gambir, in the seed
     "lat": -6.1761,
     "lon": 106.8271,
 }

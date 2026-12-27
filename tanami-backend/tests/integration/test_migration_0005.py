@@ -145,3 +145,46 @@ def test_upgrade_converts_v03_rows_and_downgrade_runs(mig_db: tuple[str, str]) -
         assert reasons <= {"harvested", "died", "not_maintained", "other"}
 
     command.upgrade(config, "head")
+
+
+def test_0012_moves_farms_to_the_right_village(mig_db: tuple[str, str]) -> None:
+    conninfo, sync_url = mig_db
+    config = _config(sync_url)
+    command.upgrade(config, "0011")
+    user, moved, untouched = (str(uuid4()) for _ in range(3))
+    with psycopg.connect(conninfo, autocommit=True) as db:
+        db.execute(
+            "INSERT INTO users (id, email, username, full_name, password_hash) "
+            "VALUES (%s, 'a@example.com', 'budi', 'Budi', 'x')",
+            (user,),
+        )
+        # Old seed row, one whose new code already exists, and an official row
+        # that legitimately owns a code the old seed misused.
+        for code, village in (
+            ("31.71.03.1001", "Gambir"),
+            ("51.02.02.2001", "Canggu"),
+            ("51.03.06.2005", "Canggu"),
+            ("34.04.02.2001", "Sidorejo"),
+        ):
+            db.execute(
+                "INSERT INTO regions (adm4_code, village, district, regency, province) "
+                "VALUES (%s, %s, 'd', 'r', 'p')",
+                (code, village),
+            )
+        for farm, code in ((moved, "31.71.03.1001"), (untouched, "34.04.02.2001")):
+            db.execute(
+                "INSERT INTO farms (id, user_id, name, adm4_code) VALUES (%s, %s, 'Kebun', %s)",
+                (farm, user, code),
+            )
+
+    command.upgrade(config, "0012")
+
+    with psycopg.connect(conninfo) as db:
+        farms = {str(row[0]): row[1] for row in db.execute("SELECT id, adm4_code FROM farms")}
+        assert farms == {moved: "31.71.01.1001", untouched: "34.04.02.2001"}
+        regions = {row[0]: row[1] for row in db.execute("SELECT adm4_code, village FROM regions")}
+        assert regions == {
+            "31.71.01.1001": "Gambir",
+            "51.03.06.2005": "Canggu",
+            "34.04.02.2001": "Sidorejo",
+        }
