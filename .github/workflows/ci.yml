@@ -102,8 +102,9 @@ jobs:
 
       - name: Generate fixture models
         run: |
-          python scripts/make_fixture_onnx.py --model-dir models --version disease-chili-v0.1.0 --scan-type disease
-          python scripts/make_fixture_onnx.py --model-dir models --version ripeness-chili-v0.1.0 --scan-type ripeness
+          for crop in mango citrus tomato; do
+            python scripts/make_fixture_onnx.py --model-dir models --commodity-code "$crop" --version "disease-$crop-v0.1.0"
+          done
 
       - name: Exercise the real ONNX session
         env:

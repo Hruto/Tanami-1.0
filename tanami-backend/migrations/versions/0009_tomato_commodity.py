@@ -54,9 +54,7 @@ def upgrade() -> None:
     op.drop_constraint(op.f("ck_plants_commodity_code"), "plants", type_="check")
     op.drop_constraint(op.f("ck_plants_planting_material"), "plants", type_="check")
     op.drop_constraint(op.f("ck_crop_profiles_commodity_code"), "crop_profiles", type_="check")
-    op.drop_constraint(
-        op.f("ck_crop_profiles_planting_material"), "crop_profiles", type_="check"
-    )
+    op.drop_constraint(op.f("ck_crop_profiles_planting_material"), "crop_profiles", type_="check")
 
     op.execute(
         "UPDATE plants SET commodity_code = 'tomato', "
@@ -97,9 +95,7 @@ def downgrade() -> None:
     op.drop_constraint(op.f("ck_plants_commodity_code"), "plants", type_="check")
     op.drop_constraint(op.f("ck_plants_planting_material"), "plants", type_="check")
     op.drop_constraint(op.f("ck_crop_profiles_commodity_code"), "crop_profiles", type_="check")
-    op.drop_constraint(
-        op.f("ck_crop_profiles_planting_material"), "crop_profiles", type_="check"
-    )
+    op.drop_constraint(op.f("ck_crop_profiles_planting_material"), "crop_profiles", type_="check")
 
     op.execute(
         "UPDATE plants SET commodity_code = 'strawberry', "
