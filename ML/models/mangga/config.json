@@ -1,7 +1,7 @@
 {
  "crop": "mangga",
- "model_version": "mangga-4.2",
- "trained_at": "2026-12-01T16:14:25+07:00",
+ "model_version": "mangga-0.2",
+ "trained_at": "2026-12-25T16:47:19+07:00",
  "classes": [
   "anthracnose",
   "bacterial_canker",
@@ -14,7 +14,7 @@
  ],
  "base_model": "grad_boosting",
  "calibration": "temperature",
- "temperature": 2.745,
+ "temperature": 2.7317,
  "thr_confident": 0.6,
  "thr_unknown": 0.4,
  "feature_set": "ciri_penyakit",
@@ -32,6 +32,7 @@
   "l2_regularization": 0.0,
   "max_features": 0.7
  },
+ "bobot_dataset": true,
  "ensemble": false,
  "augmentasi": true,
  "n_augmentasi": 57879,
@@ -144,46 +145,46 @@
    "mld24"
   ],
   "lodo_macro_f1": {
-   "ext_4fpsnhtvp3": 0.492,
-   "ext_cxt47j6y8j": 0.547,
-   "ext_fn8dgf4hb5": 0.614,
-   "mango_pabna": 0.824,
-   "mangoleafbd": 0.832,
-   "mld24": 0.567
+   "ext_4fpsnhtvp3": 0.503,
+   "ext_cxt47j6y8j": 0.545,
+   "ext_fn8dgf4hb5": 0.636,
+   "mango_pabna": 0.83,
+   "mangoleafbd": 0.845,
+   "mld24": 0.572
   },
-  "lodo_macro_f1_rata2": 0.646,
-  "ece_sebelum": 0.2094,
-  "ece_sesudah": 0.0365,
+  "lodo_macro_f1_rata2": 0.6552,
+  "ece_sebelum": 0.2034,
+  "ece_sesudah": 0.0366,
   "status_lintas_dataset": {
    "confident": {
-    "n": 5838,
-    "akurasi": 0.904,
-    "porsi": 0.303
+    "n": 8332,
+    "akurasi": 0.851,
+    "porsi": 0.432
    },
    "uncertain": {
-    "n": 9065,
-    "akurasi": 0.548,
-    "porsi": 0.47
+    "n": 6686,
+    "akurasi": 0.502,
+    "porsi": 0.347
    },
    "unknown": {
-    "n": 4390,
-    "akurasi": 0.401,
-    "porsi": 0.228
+    "n": 4275,
+    "akurasi": 0.399,
+    "porsi": 0.222
    }
   },
-  "holdout20_akurasi": 0.9286,
-  "holdout20_macro_f1": 0.9345
+  "holdout20_akurasi": 0.9247,
+  "holdout20_macro_f1": 0.931
  },
  "top_features": [
   "solidity",
   "convexity",
   "lab_a_std",
-  "hue_bin02",
   "lbp_3",
-  "lab_b_std",
+  "hue_bin02",
   "lbp_2",
+  "lab_b_std",
+  "hue_bin01",
   "frac_brown",
-  "lbp_6",
-  "hue_bin01"
+  "lbp_6"
  ]
 }
