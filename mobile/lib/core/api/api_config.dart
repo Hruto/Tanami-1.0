@@ -97,4 +97,7 @@ class ApiConfig {
   static String get scans => '$baseUrl/scans';
   static String scan(String scanId) => '$baseUrl/scans/$scanId';
   static String get reminders => '$baseUrl/reminders';
+  static String reminder(String id) => '$baseUrl/reminders/$id';
+  static String get devices => '$baseUrl/devices';
+  static String device(String id) => '$baseUrl/devices/$id';
 }

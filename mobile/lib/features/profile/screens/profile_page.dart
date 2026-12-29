@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/constant/app_colors.dart';
-import '../../../shared/app_navigation.dart';
 import '../../auth/services/auth_service.dart';
 import '../../home/models/user_model.dart';
 import '../../home/services/user_service.dart';
@@ -81,7 +80,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!mounted) return;
 
-    AppNavigation.homeTab.value = 0;
     Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
   }
 

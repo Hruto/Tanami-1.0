@@ -15,6 +15,7 @@ import '../../garden/models/plant_model.dart';
 import '../../garden/services/farm_service.dart';
 import '../../garden/services/plant_service.dart';
 import '../../garden/screens/garden_page.dart';
+import '../../notification/services/push_service.dart';
 
 import '../widget/home_header.dart';
 import '../widget/garden_selector.dart';
@@ -65,6 +66,10 @@ class _HomePageState extends State<HomePage> {
 
     _dashboardFuture = _loadDashboard();
     _loadUserProfile();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) PushService.instance.start(context);
+    });
   }
 
   // Memperbarui tab ketika ada perubahan dari halaman lain.
@@ -87,6 +92,9 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     // Melepas listener agar tidak terjadi memory leak.
     AppNavigation.homeTab.removeListener(_handleHomeTabChanged);
+
+    // Beranda hanya ditutup saat keluar akun: login berikutnya mulai dari sini.
+    AppNavigation.homeTab.value = 0;
     super.dispose();
   }
 

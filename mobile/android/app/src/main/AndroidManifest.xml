@@ -2,6 +2,7 @@
     <!-- The app talks to the Tanami API over HTTP(S) in every build, not only
          in debug, so the permission belongs in the main manifest. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Tanami"
         android:name="${applicationName}"

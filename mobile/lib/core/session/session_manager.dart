@@ -19,6 +19,9 @@ class SessionManager {
   static Future<bool>? _refreshing;
   static bool _redirecting = false;
 
+  /// Dipanggil setelah sesi habis, mis. untuk mematikan notifikasi HP ini.
+  static Future<void> Function()? onSessionExpired;
+
   /// Memperbarui token memakai refresh token yang tersimpan.
   ///
   /// Beberapa permintaan yang gagal 401 bersamaan hanya memicu satu
@@ -101,5 +104,10 @@ class SessionManager {
     }
 
     _redirecting = false;
+
+    // Tidak ditunggu: pengguna tidak perlu menahan layar demi urusan ini.
+    final onExpired = onSessionExpired;
+
+    if (onExpired != null) unawaited(onExpired());
   }
 }

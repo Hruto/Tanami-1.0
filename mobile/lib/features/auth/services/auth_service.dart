@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_config.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../notification/services/push_service.dart';
 
 import '../models/auth_response.dart';
 import '../models/login_request.dart';
@@ -49,6 +50,9 @@ class AuthService {
   // Token lokal selalu dihapus, bahkan bila server tidak terjangkau, agar
   // pengguna tidak terjebak di akun yang sudah ingin ditinggalkan.
   Future<void> logout() async {
+    // Lebih dulu, karena butuh token akses yang masih berlaku.
+    await PushService.instance.stop();
+
     final refreshToken = await TokenStorage.getRefreshToken();
 
     try {

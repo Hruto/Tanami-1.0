@@ -7,8 +7,12 @@ import 'features/auth/screens/welcome_page.dart';
 import 'features/auth/screens/login_page.dart';
 import 'features/auth/screens/register_page.dart';
 import 'features/home/screens/home_page.dart';
+import 'features/notification/services/push_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PushService.instance.init();
+
   runApp(const TanamiApp());
 }
 
