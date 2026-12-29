@@ -43,9 +43,10 @@ from app.domain import (  # noqa: E402
     DISEASE_LABELS,
     CauseCategory,
 )
+from app.jobs.scheduler import run_push_dispatch  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.models.user import User  # noqa: E402
-from app.providers.push import LogPushProvider  # noqa: E402
+from app.providers.push import LogPushProvider, build_push_provider  # noqa: E402
 from app.providers.storage import MemoryStorage  # noqa: E402
 from app.providers.vision import VisionResult, build_vision_client  # noqa: E402
 from app.providers.weather import build_weather_provider  # noqa: E402
@@ -447,6 +448,28 @@ async def _feedback_forum_broadcasts(
     )
 
 
+async def push_loop(state: AppState) -> None:
+    """Deliver pending pushes within seconds; production does this hourly."""
+    while True:
+        await asyncio.sleep(10)
+        try:
+            sent = await run_push_dispatch(state)
+        except Exception as exc:  # The API must outlive a bad credential.
+            print(f"Push gagal: {exc}")
+            continue
+        if sent:
+            print(f"Push terkirim: {sent}")
+
+
+async def serve(state: AppState, port: int) -> None:
+    app = create_app(state=state)
+    task = asyncio.create_task(push_loop(state))
+    try:
+        await uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port)).serve()
+    finally:
+        task.cancel()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
     parser.add_argument("--no-demo", action="store_true", help="start with an empty database")
@@ -470,10 +493,13 @@ def main() -> None:
         state.vision = build_vision_client(
             settings.model_copy(update={"vision_base_url": args.vision_url})
         )
+    # Real pushes when TANAMI_FCM_CREDENTIALS_FILE is set; never for demo seeding.
+    state.push = build_push_provider(settings)
+    print(f"Push: {type(state.push).__name__}")
     print(f"Tanami API lokal: http://127.0.0.1:{args.port}/docs")
     if not args.no_demo:
         print(f"Akun demo: admin / ahli / moderator, sandi {DEMO_PASSWORD}")
-    uvicorn.run(create_app(state=state), host="127.0.0.1", port=args.port)
+    asyncio.run(serve(state, args.port))
 
 
 if __name__ == "__main__":

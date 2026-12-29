@@ -108,7 +108,7 @@ Behaviour worth knowing:
 
 Delivery rules (design 12.4): dedupe per type/plant/local day, quiet hours from the user settings (high priority still goes), max 3 pushes per user per local day, per-type opt-out, invalid FCM tokens are deleted.
 
-To check Firebase end to end, set `TANAMI_FCM_CREDENTIALS_FILE` (keep the key file outside the repository) and run `python scripts/send_test_push.py <fcm-token>`. Without credentials pushes are only logged.
+To check Firebase end to end, set `TANAMI_FCM_CREDENTIALS_FILE` (keep the key file outside the repository) and run `python scripts/send_test_push.py <fcm-token>`. Without credentials pushes are only logged. `scripts/dev_server.py` reads the same setting, prints the push provider in use at startup, and delivers pending pushes every 10 seconds instead of hourly, so an announcement sent from the admin dashboard reaches a logged-in phone almost at once (phone setup: [`../mobile/README.md`](../mobile/README.md)).
 
 ## Configuration
 
