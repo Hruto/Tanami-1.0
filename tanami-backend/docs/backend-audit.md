@@ -76,10 +76,10 @@ Coverage baris+cabang 87% (`services/reminder.py` 92%). Rantai migrasi `upgrade 
 
 ## 7. Belum dikerjakan / rekomendasi berikutnya
 
-1. **Dockerfile + docker-compose backend** (Postgres, Redis, MinIO, vision). Belum ditulis karena Docker tidak tersedia di mesin audit sehingga tidak bisa diverifikasi.
+1. ~~Dockerfile + docker-compose backend~~: **selesai di iterasi 6**, lihat `runbook.md`.
 2. **Data wilayah lengkap**: `regions_seed.py` hanya contoh kecil. Muat daftar kode desa Kemendagri penuh sebelum UAT; `/regions/resolve` memakai jarak derajat sederhana.
 3. **Open-Meteo** sebagai cadangan cuaca (design 12.1) belum ada; saat ini cadangan = cache terakhir + arsip.
-4. **Sentry** (TQA 3, 12) belum dipasang.
+4. ~~Sentry (TQA 3, 12)~~: **selesai di iterasi 6**; tinggal mengisi `TANAMI_SENTRY_DSN`.
 5. Komentar forum belum dipaginasi (aman untuk MVP, perlu bila diskusi panjang).
 6. Isi basis pengetahuan penyakit masih bertanda peninjau internal; perlu tinjauan ahli mitra (design 17 #3, #8).
 7. Kredensial FCM service account dan bucket S3 produksi perlu disiapkan tim (design 17 #5).

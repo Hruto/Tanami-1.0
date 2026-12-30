@@ -305,4 +305,13 @@ dan `disease-strawberry-v0.1.0` menjadi `disease-tomato-v0.1.0`. Kode tanaman la
 yang sudah terlanjur `STB-*` tidak diubah oleh migrasi (kode tidak pernah dipakai
 ulang); tanaman baru memakai `TMT-*`.
 
+---
 
+## Perubahan 30 Desember 2026 (iterasi 6, backend)
+
+Tidak ada path atau field yang berubah. Yang perlu diketahui frontend:
+
+- Saat database atau Redis mati, API menjawab `503 service_unavailable` dengan header `Retry-After: 10` (sebelumnya `500`). Simpan permintaannya dan coba lagi.
+- Respons `500` sekarang membawa `X-Request-ID`. Tampilkan atau catat nilainya supaya mudah dilacak.
+- Foto portrait tidak lagi tersimpan miring. Aplikasi tidak perlu memutar foto sendiri.
+- Scan yang gagal karena model sibuk dijawab setelah paling lama sekitar 15 detik, tidak lagi sampai 45 detik.

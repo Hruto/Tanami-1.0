@@ -32,7 +32,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\activate
 pip install -e ".[dev]"
 copy .env.example .env      # set TANAMI_JWT_SECRET (>= 32 chars)
-alembic upgrade head        # 0001 -> 0009
+alembic upgrade head        # 0001 -> 0012
 uvicorn app.asgi:app --reload --port 8000
 ```
 
@@ -48,6 +48,15 @@ python -c "from pgserver import get_server; from pathlib import Path; print(get_
 `tanami-vision` must run on `:8001` for scans (`uvicorn app.asgi:app --port 8001` at the repo root, stub models are fine). Everything else works without it. With `TANAMI_STORAGE_BACKEND=memory` uploaded photos are served from `/media/...` (local only).
 
 Docs: <http://127.0.0.1:8000/docs>. Probes outside `/api/v1`: `/health`, `/readyz` (database, Redis, and vision as a soft check), `/metrics`.
+
+## Running the whole stack (Docker)
+
+```bash
+cp deploy.env.example deploy.env      # fill in the secrets
+docker compose --env-file deploy.env up -d --build
+```
+
+This starts the API (4 workers), one scheduler, PostgreSQL 16, Redis, MinIO, vision, and a daily database backup. Monitoring, alerts, restoring a backup, rolling back a release, and what to do when a dependency fails: [`docs/runbook.md`](docs/runbook.md) (Indonesian).
 
 ## API surface
 
@@ -112,7 +121,7 @@ To check Firebase end to end, set `TANAMI_FCM_CREDENTIALS_FILE` (keep the key fi
 
 ## Configuration
 
-Every setting is `TANAMI_<FIELD>` (see `.env.example`). Production refuses to boot with a weak JWT secret, no vision token, or non-S3 storage. Set `TANAMI_TRUST_FORWARDED_FOR=true` only behind a proxy that overwrites `X-Forwarded-For`.
+Every setting is `TANAMI_<FIELD>` (see `.env.example`). Production refuses to boot with a weak JWT secret, no vision token, or non-S3 storage. `TANAMI_SENTRY_DSN` turns on error reports; they never contain messages, headers, or user data. Set `TANAMI_TRUST_FORWARDED_FOR=true` only behind a proxy that overwrites `X-Forwarded-For`.
 
 ## Verification
 
@@ -123,6 +132,15 @@ mypy app scripts
 python scripts/export_openapi.py
 pytest -q --cov=app --cov-fail-under=80
 ```
+
+Load test (TQA 7 and 10), against a local or staging server, never production. It creates its own accounts and deletes them:
+
+```powershell
+python scripts/load_test.py --base-url http://127.0.0.1:8000            # 20 users, no pauses: stress
+python scripts/load_test.py --pause 1 --photo daun.jpg                  # 20 users who read each screen
+```
+
+Latest results: [`docs/uji-iterasi-6.md`](docs/uji-iterasi-6.md).
 
 The suite (unit, integration against a real PostgreSQL 16, contract) starts its own database; see `CONTRIBUTING.md`. CI: `.github/workflows/backend-ci.yml`. The audit that produced the current state is in `docs/backend-audit.md`.
 
@@ -140,7 +158,9 @@ app/
   providers/     vision client, storage, images, push (FCM v1), weather (BMKG)
   jobs/          APScheduler jobs
   data/          seed data (diseases, regions)
-migrations/      Alembic (0001-0009)
+migrations/      Alembic (0001-0012)
 contracts/       openapi.json (generated)
 tests/           unit / integration / contract
+ops/             Prometheus alert rules
+scripts/         dev server, OpenAPI export, load test, database backup, test push
 ```
