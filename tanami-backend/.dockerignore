@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!alembic.ini
+!app
+!migrations
+!scripts/db_backup.py
+**/__pycache__

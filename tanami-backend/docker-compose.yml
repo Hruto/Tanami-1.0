@@ -1,0 +1,130 @@
+# Whole Tanami backend on one machine: API, scheduler, database, cache, photo
+# storage, vision and a daily backup. Used for staging and as the reference for
+# production (docs/runbook.md). Secrets come from deploy.env, not from .env: that
+# one holds 127.0.0.1 addresses for development, which are wrong in a container.
+#
+#   docker compose --env-file deploy.env up -d --build
+name: tanami
+
+include:
+  - ../docker-compose.yml # vision
+
+x-backend: &backend
+  build:
+    context: .
+    target: runtime
+  image: tanami-backend:local
+  restart: unless-stopped
+  environment: &backend-env
+    TANAMI_APP_ENV: ${TANAMI_APP_ENV:-staging}
+    TANAMI_DATABASE_URL: &database-url postgresql+asyncpg://tanami:${POSTGRES_PASSWORD:?isi di deploy.env}@postgres:5432/tanami
+    TANAMI_REDIS_URL: redis://redis:6379/0
+    TANAMI_JWT_SECRET: ${TANAMI_JWT_SECRET:?isi di deploy.env, minimal 32 karakter}
+    TANAMI_VISION_BASE_URL: ${TANAMI_VISION_BASE_URL:-http://vision:8001}
+    TANAMI_VISION_SERVICE_TOKEN: ${VISION_SERVICE_TOKEN:-}
+    TANAMI_STORAGE_BACKEND: s3
+    # Photo links point at this address, so phones must be able to reach it. The
+    # bundled MinIO is only for trying things out on one machine.
+    TANAMI_S3_ENDPOINT_URL: ${TANAMI_S3_ENDPOINT_URL:-http://minio:9000}
+    TANAMI_S3_BUCKET: ${TANAMI_S3_BUCKET:-tanami}
+    TANAMI_S3_REGION: ${TANAMI_S3_REGION:-us-east-1}
+    TANAMI_S3_ACCESS_KEY_ID: ${TANAMI_S3_ACCESS_KEY_ID:-tanami}
+    TANAMI_S3_SECRET_ACCESS_KEY: ${TANAMI_S3_SECRET_ACCESS_KEY:?isi di deploy.env, minimal 8 karakter}
+    TANAMI_S3_PUBLIC_BASE_URL: ${TANAMI_S3_PUBLIC_BASE_URL:-}
+    TANAMI_BOOTSTRAP_ADMINS: ${TANAMI_BOOTSTRAP_ADMINS:-}
+    TANAMI_CORS_ORIGINS: ${TANAMI_CORS_ORIGINS:-}
+    TANAMI_TRUST_FORWARDED_FOR: ${TANAMI_TRUST_FORWARDED_FOR:-false}
+    TANAMI_FCM_CREDENTIALS_JSON: ${TANAMI_FCM_CREDENTIALS_JSON:-}
+    TANAMI_SENTRY_DSN: ${TANAMI_SENTRY_DSN:-}
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+    minio-init: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tanami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi di deploy.env}
+      POSTGRES_DB: tanami
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tanami"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Sessions live here: without the append-only file a restart would log
+  # everybody out.
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: tanami
+      MINIO_ROOT_PASSWORD: ${TANAMI_S3_SECRET_ACCESS_KEY:?isi di deploy.env}
+    volumes: [minio:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio: { condition: service_healthy }
+    environment:
+      MC_HOST_store: http://tanami:${TANAMI_S3_SECRET_ACCESS_KEY:?isi di deploy.env}@minio:9000
+    command: ["mb", "--ignore-existing", "store/tanami"]
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    ports: ["${TANAMI_API_BIND:-127.0.0.1:8000}:8000"]
+
+  # The scheduler must run exactly once, so it is not part of the API workers.
+  jobs:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      TANAMI_JOBS_ENABLED: "true"
+      WEB_CONCURRENCY: "1"
+
+  backup:
+    build:
+      context: .
+      target: backup
+    image: tanami-backup:local
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      TANAMI_DATABASE_URL: *database-url
+    volumes: ["${TANAMI_BACKUP_DIR:-./backups}:/backups"]
+    entrypoint: ["sh", "-c"]
+    command: ["while true; do python3 /usr/local/bin/db_backup.py --dir /backups backup; sleep 86400; done"]
+
+volumes:
+  postgres:
+  redis:
+  minio:

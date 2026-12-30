@@ -1,0 +1,64 @@
+# Prometheus rules for the alerts in tqa.md 12. What to do when one fires:
+# docs/runbook.md.
+groups:
+  - name: tanami-backend
+    rules:
+      - alert: TanamiDown
+        expr: up{job="tanami-backend"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: Backend tidak bisa dihubungi
+
+      - alert: TanamiApiErrors
+        expr: |
+          sum(rate(backend_http_requests_total{status=~"5.."}[10m]))
+            / sum(rate(backend_http_requests_total[10m])) > 0.02
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: Lebih dari 2% permintaan gagal (5xx) selama 10 menit
+
+      - alert: TanamiApiSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(backend_http_request_duration_seconds_bucket{route!="/scans"}[10m])
+          )) > 0.5
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Respons API p95 di atas 500 ms
+
+      - alert: TanamiScanSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(backend_scan_duration_seconds_bucket[10m])
+          )) > 3
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Scan p95 di atas 3 detik
+
+      - alert: TanamiVisionFailing
+        expr: sum(increase(backend_vision_errors_total[10m])) > 5
+        labels: { severity: critical }
+        annotations:
+          summary: Layanan model penyakit tidak menjawab
+
+      - alert: TanamiWeatherJobFailing
+        expr: sum(increase(backend_job_runs_total{job=~"fetch_weather.*", result="error"}[25h])) >= 2
+        labels: { severity: warning }
+        annotations:
+          summary: Pengambilan cuaca BMKG gagal dua kali dalam sehari
+
+      - alert: TanamiJobFailing
+        expr: sum by (job) (increase(backend_job_runs_total{job!~"fetch_weather.*", result="error"}[2h])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Pekerjaan terjadwal gagal: {{ $labels.job }}"
+
+      - alert: TanamiPushFailing
+        expr: sum(increase(backend_pushes_sent_total{result="error"}[1h])) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: Notifikasi gagal dikirim ke FCM

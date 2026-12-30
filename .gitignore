@@ -22,3 +22,7 @@ models/**/*.onnx.data
 .devdata/
 node_modules/
 .playwright-mcp/
+
+# Backend deployment secrets and database dumps (personal data)
+deploy.env
+tanami-backend/backups/
