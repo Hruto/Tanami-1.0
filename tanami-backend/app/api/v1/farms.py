@@ -20,6 +20,7 @@ from app.api.deps import (
     TrackingServiceDep,
     WeatherServiceDep,
 )
+from app.core.cpu import run_cpu
 from app.domain import (
     COMMODITIES_V2,
     COMMODITY_LABELS_V2,
@@ -153,7 +154,8 @@ async def create_plant_with_photo(
     """
     raw = await photo.read() if photo is not None else None
     if raw is not None:
-        validate_and_normalise(
+        await run_cpu(
+            validate_and_normalise,
             raw,
             max_bytes=settings.max_scan_upload_bytes,
             max_side=settings.max_image_side,

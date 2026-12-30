@@ -7,14 +7,16 @@ it is authoritative state, which is why Redis is allowed to be lossy.
 
 from __future__ import annotations
 
-from redis.asyncio import ConnectionPool, Redis
+from redis.asyncio import BlockingConnectionPool, Redis
 
 
 def build_redis(url: str) -> Redis:
-    pool = ConnectionPool.from_url(
+    # Blocking: a burst waits briefly for a free connection instead of failing.
+    pool = BlockingConnectionPool.from_url(
         url,
         decode_responses=True,
         max_connections=50,
+        timeout=2,
         socket_timeout=2.0,
         socket_connect_timeout=2.0,
         health_check_interval=30,

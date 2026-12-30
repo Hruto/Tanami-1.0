@@ -35,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
 from app.core.metrics import JOB_RUNS
+from app.core.monitoring import report_exception
 from app.core.state import AppState
 from app.models.farm import Farm
 from app.services.care_reminders import build_care_reminders, load_care_contexts
@@ -72,7 +73,8 @@ async def run_weather_refresh(state: AppState) -> dict[str, int]:
                 await session.rollback()
                 logger.warning("weather_fetch_failed", adm4_code=code, error=str(exc))
 
-    JOB_RUNS.labels(job="fetch_weather", result="ok" if failed == 0 else "partial").inc()
+    result = "ok" if failed == 0 else "partial" if fetched else "error"
+    JOB_RUNS.labels(job="fetch_weather", result=result).inc()
     logger.info("weather_refresh_done", villages=len(codes), fetched=fetched, failed=failed)
     return {"villages": len(codes), "fetched": fetched, "failed": failed}
 
@@ -217,9 +219,10 @@ def _guarded(job: Callable[[AppState], Awaitable[Any]], name: str) -> Callable[.
     async def runner(state: AppState) -> None:
         try:
             await job(state)
-        except Exception:
+        except Exception as exc:
             JOB_RUNS.labels(job=name, result="error").inc()
             logger.exception("job_failed", job=name)
+            report_exception(exc, job=name)
 
     return runner
 
@@ -241,7 +244,10 @@ JOBS: tuple[tuple[str, Callable[[AppState], Awaitable[Any]], dict[str, int]], ..
 def build_scheduler(state: AppState) -> AsyncIOScheduler:
     tz = ZoneInfo(state.settings.timezone)
     scheduler = AsyncIOScheduler(timezone=tz)
+    # A counter that first appears at 1 looks like no increase to Prometheus.
+    JOB_RUNS.labels(job="fetch_weather", result="error")
     for job_id, job, cron in JOBS:
+        JOB_RUNS.labels(job=job_id, result="error")
         scheduler.add_job(
             _guarded(job, job_id),
             trigger=CronTrigger(timezone=tz, **cron),

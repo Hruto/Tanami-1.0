@@ -44,6 +44,16 @@ def test_exif_and_gps_are_stripped() -> None:
     assert not Image.open(io.BytesIO(clean.data)).getexif()
 
 
+def test_sideways_phone_photo_is_turned_upright() -> None:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # Orientation: stored lying on its left side
+    buffer = io.BytesIO()
+    Image.new("RGB", (400, 200)).save(buffer, format="JPEG", exif=exif.tobytes())
+    clean = validate_and_normalise(buffer.getvalue(), **LIMITS)
+    assert (clean.width, clean.height) == (200, 400)
+    assert Image.open(io.BytesIO(clean.data)).size == (200, 400)
+
+
 def test_oversized_side_is_downscaled() -> None:
     clean = validate_and_normalise(image_bytes(3000, 1500), **LIMITS)
     assert max(clean.width, clean.height) == 1280

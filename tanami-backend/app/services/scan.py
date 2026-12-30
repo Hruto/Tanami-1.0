@@ -35,6 +35,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.cpu import run_cpu
 from app.core.errors import Conflict, NotFound, ValidationError
 from app.core.logging import get_logger
 from app.core.metrics import SCAN_LATENCY, SCANS_TOTAL
@@ -170,7 +171,8 @@ class ScanService:
 
         plant = await self._resolve_plant(command.user_id, command.plant_id)
         captured_at = self._captured_at(command.captured_at)
-        validated = self._validate_image(command.image)
+        await self._release_connection()
+        validated = await self._validate_image(command.image)
         image_key = new_object_key(
             "scans", user_id=str(command.user_id), extension=validated.extension
         )
@@ -255,7 +257,8 @@ class ScanService:
                 "Pilih jenis tanaman untuk cek cepat.",
                 details={"field": "commodity_code", "supported": list(COMMODITIES_V2)},
             )
-        validated = self._validate_image(command.image)
+        await self._release_connection()
+        validated = await self._validate_image(command.image)
         prediction = await self.vision.predict(
             scan_type=command.scan_type.value,
             image=validated.data,
@@ -563,8 +566,17 @@ class ScanService:
             logger.warning("scan_unknown_disease_code", disease_code=str(code))
         return disease
 
-    def _validate_image(self, raw: bytes) -> ValidatedImage:
-        return validate_and_normalise(
+    async def _release_connection(self) -> None:
+        """Hand the pooled connection back before the slow part of a scan.
+
+        Only reads happened so far. Decoding, storage and inference take seconds;
+        holding a connection meanwhile lets a slow model starve every other route.
+        """
+        await self.session.commit()
+
+    async def _validate_image(self, raw: bytes) -> ValidatedImage:
+        return await run_cpu(
+            validate_and_normalise,
             raw,
             max_bytes=self.settings.max_scan_upload_bytes,
             max_side=self.settings.max_image_side,

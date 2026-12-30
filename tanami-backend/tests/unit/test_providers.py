@@ -110,6 +110,23 @@ async def test_vision_retries_503_then_succeeds() -> None:
     assert (await predict(client)).model_version == "disease-mango-v0.1.0"
 
 
+async def test_vision_slow_failure_is_not_sent_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = [0.0]
+    monkeypatch.setattr("app.providers.vision.monotonic", lambda: clock[0])
+    seen = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal seen
+        seen += 1
+        clock[0] += 15
+        raise httpx.ReadTimeout("model masih bekerja", request=request)
+
+    client = VisionClient(settings(), transport=httpx.MockTransport(handler))
+    with pytest.raises(ServiceUnavailable):
+        await predict(client)
+    assert seen == 1
+
+
 async def test_vision_4xx_is_not_retried() -> None:
     seen = 0
 

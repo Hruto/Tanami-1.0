@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 from uuid import uuid4
 
 from starlette.datastructures import Headers, MutableHeaders
+from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.context import (
@@ -17,9 +18,11 @@ from app.core.context import (
 )
 from app.core.errors import RateLimited
 from app.core.logging import get_logger
+from app.core.metrics import HTTP_LATENCY, HTTP_REQUESTS
 
 _MAX_REQUEST_ID_LENGTH = 128
 # Liveness/readiness/metrics would otherwise flood the log with probes.
+_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"})
 _QUIET_PATHS = frozenset({"/health", "/healthz", "/readyz", "/metrics", "/openapi.json"})
 
 
@@ -27,6 +30,12 @@ def _valid_request_id(value: str) -> bool:
     if not value or len(value) > _MAX_REQUEST_ID_LENGTH:
         return False
     return all(char.isalnum() or char in "-_." for char in value)
+
+
+def route_template(scope: Scope) -> str:
+    """``/plants/{plant_id}``, never the raw path: ids must not become labels."""
+    path = getattr(scope.get("route"), "path", None)
+    return str(path) if path else "unmatched"
 
 
 def client_ip(scope: Scope, *, trust_forwarded_for: bool) -> str:
@@ -82,10 +91,16 @@ class RequestContextMiddleware:
             duration_ms = round((time.perf_counter() - started) * 1000, 2)
             path = scope.get("path", "")
             if path not in _QUIET_PATHS:
+                method = str(scope.get("method"))
+                route = route_template(scope)
+                # The method is the caller's text; an invented one must not add a series.
+                verb = method if method in _METHODS else "OTHER"
+                HTTP_REQUESTS.labels(method=verb, route=route, status=str(status_code)).inc()
+                HTTP_LATENCY.labels(method=verb, route=route).observe(duration_ms / 1000)
                 log = self.logger.info if status_code < 500 else self.logger.error
                 log(
                     "http_request",
-                    method=scope.get("method"),
+                    method=method,
                     path=path,
                     status=status_code,
                     duration_ms=duration_ms,
@@ -93,6 +108,39 @@ class RequestContextMiddleware:
                 )
             reset_request_id()
             reset_user_id()
+
+
+class UnhandledErrorMiddleware:
+    """Answer a bug with the 500 envelope *inside* the other middleware.
+
+    Starlette runs its ``Exception`` handler outside all of them, so that answer
+    would lack the ``X-Request-ID`` a user needs to report it, and CORS headers.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        response_started = False
+
+        async def tracking_send(message: Message) -> None:
+            nonlocal response_started
+            response_started = response_started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, tracking_send)
+        except Exception as exc:
+            if response_started:
+                raise
+            from app.core.handlers import unhandled_error_handler
+
+            response = await unhandled_error_handler(Request(scope), exc)
+            await response(scope, receive, send)
 
 
 class BodySizeLimitMiddleware:
@@ -231,8 +279,12 @@ class GlobalRateLimitMiddleware:
         return "ip:" + client_ip(scope, trust_forwarded_for=trust_forwarded_for)
 
 
-def security_headers(app: ASGIApp) -> ASGIApp:
-    """Baseline headers for an API that never serves HTML."""
+def security_headers(app: ASGIApp, *, hsts: bool = False) -> ASGIApp:
+    """Baseline headers for an API that never serves HTML.
+
+    ``hsts`` is for production, which is HTTPS only (TQA 9): it stops a browser
+    from ever trying the staff dashboard's API over plain HTTP.
+    """
 
     async def wrapped(scope: Scope, receive: Receive, send: Send) -> None:
         async def send_wrapper(message: Message) -> None:
@@ -240,6 +292,8 @@ def security_headers(app: ASGIApp) -> ASGIApp:
                 headers = MutableHeaders(scope=message)
                 headers.setdefault("X-Frame-Options", "DENY")
                 headers.setdefault("Cache-Control", "no-store")
+                if hsts:
+                    headers.setdefault("Strict-Transport-Security", "max-age=31536000")
             await send(message)
 
         await app(scope, receive, send_wrapper)

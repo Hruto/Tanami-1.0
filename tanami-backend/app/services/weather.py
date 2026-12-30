@@ -11,10 +11,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,6 +33,8 @@ logger = get_logger("weather_service")
 
 _CACHE_PREFIX = "weather:"
 _LAST_GOOD_SUFFIX = ":last"
+_FAILED_SUFFIX = ":failed"
+_FAILED_TTL_SECONDS = 300
 
 
 class WeatherService:
@@ -55,9 +60,41 @@ class WeatherService:
         cached = await self._read_cache(adm4_code)
         if cached is not None:
             return cached
+        async with self._one_fetch_per_village(adm4_code):
+            # Whoever held the lock before us has usually filled the cache.
+            cached = await self._read_cache(adm4_code)
+            return cached if cached is not None else await self._fetch_or_last_good(adm4_code)
 
+    @asynccontextmanager
+    async def _one_fetch_per_village(self, adm4_code: str) -> AsyncIterator[None]:
+        """Farmers of one village open the app at the same hour; BMKG allows 60 calls a minute.
+
+        Best effort: without Redis, or after waiting too long, the caller fetches itself.
+        """
+        wait = self.settings.weather_timeout_seconds + 1
+        lock = self.redis.lock(
+            f"{_CACHE_PREFIX}{adm4_code}:lock", timeout=wait + 5, blocking_timeout=wait
+        )
         try:
-            forecast = await self.provider.fetch(adm4_code)
+            held = await lock.acquire()
+        except RedisError:
+            held = False
+        try:
+            yield
+        finally:
+            if held:
+                with suppress(RedisError):
+                    await lock.release()
+
+    async def _fetch_or_last_good(self, adm4_code: str) -> WeatherForecast:
+        try:
+            if await self._recently_failed(adm4_code):
+                raise ServiceUnavailable("Data cuaca sedang tidak tersedia.")
+            try:
+                forecast = await self.provider.fetch(adm4_code)
+            except ServiceUnavailable:
+                await self._remember_failure(adm4_code)
+                raise
         except ServiceUnavailable:
             last = await self._read_last_good(adm4_code)
             if last is not None:
@@ -79,6 +116,21 @@ class WeatherService:
         await self._write_cache(forecast)
         await self._archive(forecast)
         return forecast
+
+    async def _recently_failed(self, adm4_code: str) -> bool:
+        try:
+            return bool(await self.redis.exists(f"{_CACHE_PREFIX}{adm4_code}{_FAILED_SUFFIX}"))
+        except Exception:
+            return False
+
+    async def _remember_failure(self, adm4_code: str) -> None:
+        """While BMKG is down, one request per village waits for the timeout, not all."""
+        try:
+            await self.redis.set(
+                f"{_CACHE_PREFIX}{adm4_code}{_FAILED_SUFFIX}", "1", ex=_FAILED_TTL_SECONDS
+            )
+        except Exception as exc:
+            logger.warning("weather_cache_write_failed", error=str(exc))
 
     async def _read_cache(self, adm4_code: str) -> WeatherForecast | None:
         try:

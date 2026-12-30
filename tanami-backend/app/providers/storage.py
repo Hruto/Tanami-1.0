@@ -102,9 +102,8 @@ class S3Storage:
                 Body=data,
                 ContentType=content_type,
                 CacheControl="private, max-age=31536000, immutable",
-                # Server-side encryption is a no-op on providers without KMS but
-                # harmless on those that support it.
-                ServerSideEncryption="AES256",
+                # No ServerSideEncryption: S3 and R2 encrypt every object anyway,
+                # and MinIO without a KMS rejects the whole upload.
             )
         except (BotoCoreError, ClientError) as exc:
             logger.error("storage_put_failed", key=key, error=str(exc))

@@ -37,8 +37,10 @@ from app.core.middleware import (
     BodySizeLimitMiddleware,
     GlobalRateLimitMiddleware,
     RequestContextMiddleware,
+    UnhandledErrorMiddleware,
     security_headers,
 )
+from app.core.monitoring import configure_error_reporting, flush_reports
 from app.core.rate_limit import RateLimiter
 from app.core.redis import build_redis
 from app.core.state import AppState
@@ -102,6 +104,7 @@ async def _shutdown(state: AppState, scheduler: object | None) -> None:
             shutdown(wait=False)
     # Closes the vision/weather/push HTTP clients, Redis and the engine.
     await state.close()
+    flush_reports()
 
 
 @asynccontextmanager
@@ -135,6 +138,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(settings: Settings | None = None, *, state: AppState | None = None) -> FastAPI:
     resolved = state.settings if state is not None else (settings or Settings())
     configure_logging(resolved.log_level, json_output=resolved.log_json)
+    configure_error_reporting(resolved)
 
     app = FastAPI(
         title="Tanami API",
@@ -149,11 +153,12 @@ def create_app(settings: Settings | None = None, *, state: AppState | None = Non
 
     # ``add_middleware`` wraps, so the *last* one added runs outermost. Request
     # order, outside in: CORS (so even a 413/429 carries CORS headers), request
-    # id (so every response and log line has one), security headers, body size
-    # guard, global rate limit, then the routes.
+    # id (so every response and log line has one), security headers, the
+    # answer to unexpected errors, body size guard, global rate limit, the routes.
     app.add_middleware(GlobalRateLimitMiddleware, limit=resolved.global_rate_limit_per_minute)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=resolved.max_scan_upload_bytes)
-    app.add_middleware(security_headers)
+    app.add_middleware(UnhandledErrorMiddleware)
+    app.add_middleware(security_headers, hsts=resolved.app_env == "production")
     app.add_middleware(RequestContextMiddleware, trust_forwarded_for=resolved.trust_forwarded_for)
     if resolved.cors_origin_list:
         app.add_middleware(

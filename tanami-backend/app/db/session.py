@@ -29,6 +29,9 @@ def create_engine(settings: Settings) -> AsyncEngine:
         max_overflow=settings.db_max_overflow,
         pool_pre_ping=True,
         pool_recycle=1800,
+        # Statement parameters hold emails and password hashes; without this every
+        # database error would print them into the log (TQA 12).
+        hide_parameters=settings.app_env != "local",
         connect_args={"server_settings": {"application_name": settings.service_name}},
     )
 

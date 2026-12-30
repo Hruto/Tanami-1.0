@@ -12,7 +12,7 @@ import io
 from dataclasses import dataclass
 from uuid import uuid4
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.core.errors import InvalidImage, PayloadTooLarge, UnsupportedMediaType
 
@@ -61,7 +61,9 @@ def validate_and_normalise(
                 )
 
             probe.load()
-            image = probe.copy()
+            # Phones store portrait photos sideways plus an EXIF flag; dropping the
+            # flag without turning the pixels would leave the leaf on its side.
+            image = ImageOps.exif_transpose(probe)
 
         if max(width, height) > max_side:
             # The client is contracted to compress first (design 11.1), so this

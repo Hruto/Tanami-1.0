@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+from time import monotonic
 from typing import Any
 
 import httpx
@@ -64,6 +65,11 @@ def _rejected_field(response: httpx.Response) -> str | None:
     return str(field_name) if field_name is not None else None
 
 
+# Retries are for a blip that fails fast. A slow failure means the service is
+# overloaded and still busy with this photo: sending it again doubles the queue.
+_RETRY_WINDOW_SECONDS = 2.0
+
+
 class VisionClient:
     def __init__(
         self, settings: Settings, *, transport: httpx.AsyncBaseTransport | None = None
@@ -105,6 +111,7 @@ class VisionClient:
 
         attempts = self._settings.vision_retries + 1
         last_error: Exception | None = None
+        started = monotonic()
 
         for attempt in range(1, attempts + 1):
             try:
@@ -135,10 +142,11 @@ class VisionClient:
                     VISION_ERRORS.labels(reason=f"http_{response.status_code}").inc()
                     raise self._client_error(response)
 
-            if attempt < attempts:
-                await asyncio.sleep(0.15 * attempt)
+            if attempt == attempts or monotonic() - started > _RETRY_WINDOW_SECONDS:
+                break
+            await asyncio.sleep(0.15 * attempt)
 
-        logger.error("vision_exhausted", attempts=attempts, error=str(last_error))
+        logger.error("vision_exhausted", attempts=attempt, error=repr(last_error))
         raise ServiceUnavailable("Layanan analisis foto sedang sibuk. Coba lagi sebentar.")
 
     def _parse(self, response: httpx.Response) -> VisionResult:

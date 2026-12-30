@@ -19,6 +19,7 @@ from app.api.deps import (
     SettingsDep,
     StorageDep,
 )
+from app.core.cpu import run_cpu
 from app.core.errors import ValidationError
 from app.core.pagination import encode_cursor, page_request
 from app.providers.images import new_object_key, validate_and_normalise
@@ -180,7 +181,8 @@ async def upload_forum_image(
     if not raw:
         raise ValidationError("Foto wajib diisi.", details={"field": "image"})
 
-    validated = validate_and_normalise(
+    validated = await run_cpu(
+        validate_and_normalise,
         raw,
         max_bytes=settings.max_scan_upload_bytes,
         max_side=settings.max_image_side,

@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.cpu import run_cpu
 from app.core.errors import NotFound, ValidationError
 from app.domain import CareAction
 from app.models.tracking import CareLog, PlantPhoto
@@ -39,7 +40,8 @@ class TrackingService:
     ) -> PhotoOut:
         plant = await self.plants.get_active_plant(user_id, plant_id)
         moment = _past_or_now(taken_at, field="taken_at")
-        validated = validate_and_normalise(
+        validated = await run_cpu(
+            validate_and_normalise,
             raw,
             max_bytes=self.settings.max_scan_upload_bytes,
             max_side=self.settings.max_image_side,

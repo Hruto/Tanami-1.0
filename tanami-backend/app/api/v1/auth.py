@@ -18,6 +18,7 @@ from app.api.deps import (
     StorageDep,
 )
 from app.core.context import set_user_id
+from app.core.cpu import run_cpu
 from app.core.errors import NotFound, ValidationError
 from app.core.middleware import client_ip
 from app.models.reminder import Device
@@ -135,7 +136,8 @@ async def upload_avatar(
     raw = await photo.read()
     if not raw:
         raise ValidationError("Foto wajib diisi.", details={"field": "photo"})
-    validated = validate_and_normalise(
+    validated = await run_cpu(
+        validate_and_normalise,
         raw,
         max_bytes=settings.max_scan_upload_bytes,
         max_side=settings.max_image_side,

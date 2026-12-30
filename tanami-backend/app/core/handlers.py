@@ -13,16 +13,32 @@ from __future__ import annotations
 from http import HTTPStatus
 from typing import Any
 
+import asyncpg  # type: ignore[import-untyped]
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from redis.exceptions import RedisError
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.context import get_request_id
 from app.core.errors import STATUS_TO_CODE, AppError
 from app.core.logging import get_logger
+from app.core.monitoring import report_exception
 
 logger = get_logger("errors")
+
+# PostgreSQL or Redis is unreachable. asyncpg errors arrive unwrapped only while
+# connecting; everything later is a SQLAlchemy ``DBAPIError``.
+_OUTAGES: tuple[type[Exception], ...] = (
+    RedisError,
+    PoolTimeoutError,
+    asyncpg.PostgresError,
+    OSError,  # refused, timed out, unknown host; no route reads files
+)
+# SQLSTATE classes: connection failure, out of resources, operator intervention.
+_OUTAGE_SQLSTATES = ("08", "53", "57")
 
 _DEFAULT_MESSAGES: dict[str, str] = {
     "validation_error": "Data yang dikirim tidak valid.",
@@ -102,8 +118,25 @@ async def http_exception_handler(_: Request, exc: StarletteHTTPException) -> JSO
     )
 
 
+async def outage_handler(_: Request, exc: Exception) -> JSONResponse:
+    """503 instead of 500: the app queues the work and tries again."""
+    logger.error("dependency_unavailable", error_type=type(exc).__name__)
+    return error_response(
+        status_code=503, code="service_unavailable", headers={"Retry-After": "10"}
+    )
+
+
+async def database_error_handler(request: Request, exc: DBAPIError) -> JSONResponse:
+    """A lost connection is an outage; a rejected statement is our bug and stays a 500."""
+    sqlstate = str(getattr(exc.orig, "sqlstate", None) or "")
+    if exc.connection_invalidated or sqlstate.startswith(_OUTAGE_SQLSTATES):
+        return await outage_handler(request, exc)
+    raise exc
+
+
 async def unhandled_error_handler(_: Request, exc: Exception) -> JSONResponse:
     logger.exception("unhandled_error", error_type=type(exc).__name__)
+    report_exception(exc)
     return error_response(status_code=500, code="internal_error")
 
 
@@ -111,6 +144,9 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, app_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(DBAPIError, database_error_handler)  # type: ignore[arg-type]
+    for outage in _OUTAGES:
+        app.add_exception_handler(outage, outage_handler)
     app.add_exception_handler(Exception, unhandled_error_handler)
 
 

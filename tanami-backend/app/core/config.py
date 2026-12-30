@@ -96,6 +96,8 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     log_level: str = "INFO"
     log_json: bool = True
+    # Error reporting (tqa 12). Empty = off.
+    sentry_dsn: str = ""
     seed_on_startup: bool = True
 
     # FCM HTTP v1. The legacy ``/fcm/send`` API was shut down by Google in 2024,

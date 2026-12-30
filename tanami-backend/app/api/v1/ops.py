@@ -21,12 +21,13 @@ from collections.abc import Awaitable
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, Response, status
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST
 from sqlalchemy import text
 
 from app import __version__
 from app.api.deps import RedisDep, SessionDep, get_state
 from app.core.context import get_request_id
+from app.core.metrics import render_metrics
 from app.core.state import AppState
 
 router = APIRouter(tags=["ops"])
@@ -97,4 +98,4 @@ async def readyz(
 
 @router.get("/metrics", include_in_schema=False)
 async def metrics() -> Response:
-    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+    return Response(content=render_metrics(), media_type=CONTENT_TYPE_LATEST)

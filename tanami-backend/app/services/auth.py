@@ -19,6 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.cpu import run_cpu
 from app.core.errors import Conflict, Unauthorized, ValidationError
 from app.core.logging import get_logger
 from app.core.security import (
@@ -101,7 +102,7 @@ class AuthService:
             email=email,
             username=username,
             full_name=payload.full_name,
-            password_hash=hash_password(payload.password),
+            password_hash=await run_cpu(hash_password, payload.password),
             role=role,
             consent_training_data=payload.consent_training_data,
             consent_at=now if payload.consent_training_data else None,
@@ -129,15 +130,15 @@ class AuthService:
         # One message for "no such account" and "wrong password" so the endpoint
         # cannot be used to enumerate registered users.
         if user is None:
-            verify_password(payload.password, _DUMMY_HASH)
+            await run_cpu(verify_password, payload.password, _DUMMY_HASH)
             raise Unauthorized("Email/username atau kata sandi salah.")
-        if not verify_password(payload.password, user.password_hash):
+        if not await run_cpu(verify_password, payload.password, user.password_hash):
             raise Unauthorized("Email/username atau kata sandi salah.")
         if user.deleted_at is not None:
             raise Unauthorized("Akun ini sudah dihapus.")
 
         if needs_rehash(user.password_hash):
-            user.password_hash = hash_password(payload.password)
+            user.password_hash = await run_cpu(hash_password, payload.password)
 
         tokens = await self._issue_tokens(user)
         await self.session.commit()
@@ -249,8 +250,8 @@ class AuthService:
         return len(session_ids)
 
     @staticmethod
-    def _validate_password_change(user: User, current: str, new: str) -> None:
-        if not verify_password(current, user.password_hash):
+    async def _validate_password_change(user: User, current: str, new: str) -> None:
+        if not await run_cpu(verify_password, current, user.password_hash):
             raise ValidationError(
                 "Kata sandi saat ini salah.", details={"field": "current_password"}
             )
@@ -262,8 +263,8 @@ class AuthService:
 
     async def change_password(self, user: User, current: str, new: str) -> TokenPair:
         """Replace the password, log out every device, and keep this one in."""
-        self._validate_password_change(user, current, new)
-        user.password_hash = hash_password(new)
+        await self._validate_password_change(user, current, new)
+        user.password_hash = await run_cpu(hash_password, new)
         await self.revoke_all_sessions(user.id)
         tokens = await self._issue_tokens(user)
         await self.session.commit()
@@ -285,8 +286,8 @@ class AuthService:
         if payload.new_password is not None:
             # Keduanya pasti ada berkat validator UserUpdate.
             current = payload.current_password or ""
-            self._validate_password_change(user, current, payload.new_password)
-            user.password_hash = hash_password(payload.new_password)
+            await self._validate_password_change(user, current, payload.new_password)
+            user.password_hash = await run_cpu(hash_password, payload.new_password)
             await self.revoke_all_sessions(user.id)
             tokens = await self._issue_tokens(user)
 
